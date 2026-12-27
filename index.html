@@ -299,7 +299,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -330,9 +330,11 @@ async function checkLicense(force){
   finally { licBusy = false; }
 }
 async function activateCode(code){
-  code = String(code||'').trim().toUpperCase().replace(/\s/g,'');
-  if(!/^MSR-?[A-Z0-9]{6}$/.test(code)){ licErr='الكود شكله كده: MSR-AB12CD'; render(); return; }
-  if(!code.includes('-')) code = 'MSR-'+code.slice(3);
+  // بيطلّع الكود من أي كلام اتلصق (حتى لو الرسالة كلها)، وبيقبل الأرقام العربي والمسافات
+  let raw = String(code||'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toUpperCase();
+  const m = raw.match(/MSR[\s\-_\.]*([A-Z0-9]{6})(?![A-Z0-9])/) || raw.replace(/[\s\-_\.]/g,'').match(/^(?:MSR)?([A-Z0-9]{6})$/);
+  if(!m){ licErr='اكتب الكود زي ما وصلك، مثلاً: MSR-AB12CD'; render(); return; }
+  code = 'MSR-' + m[1];
   licBusy = true; licErr=''; render();
   try {
     const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
