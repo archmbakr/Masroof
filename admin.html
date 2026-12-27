@@ -49,6 +49,13 @@ label{display:block;margin:12px 0 6px;font-size:14px;color:var(--muted);font-wei
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 #toast.show{opacity:1}
 .err{color:var(--danger);font-size:14px;margin-top:8px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-top:14px}
+.seg button{flex:1;padding:9px;border-radius:10px;font-size:15px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--danger);color:#fff;font-size:12px;margin-inline-start:4px}
+.fb{padding:14px 0;border-top:1px solid var(--line)} .fb:first-child{border-top:0;padding-top:2px}
+.fb.unread{border-inline-start:3px solid var(--accent);padding-inline-start:10px}
+.fb .msg{white-space:pre-wrap;margin-top:6px;line-height:1.7}
 .empty{text-align:center;color:var(--muted);padding:24px 8px}
 </style>
 </head>
@@ -63,7 +70,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const num = n => Math.round(n).toLocaleString('ar-EG');
 const store = { get(){ try { return localStorage.getItem('masroof_admin_key') || ''; } catch { return ''; } },
                 set(v){ try { v ? localStorage.setItem('masroof_admin_key', v) : localStorage.removeItem('masroof_admin_key'); } catch {} } };
-let KEY = store.get(), users = [], busy = false, err = '', filter = 'all', q = '';
+let KEY = store.get(), users = [], fbs = [], view = 'users', busy = false, err = '', filter = 'all', q = '';
 let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); };
 
 async function rpc(fn, body){
@@ -85,7 +92,7 @@ const inviteText = u => `أهلاً ${u.name} 👋\nده تطبيق «مصروف
 
 async function load(){
   busy = true; err = ''; render();
-  try { users = await rpc('admin_list', {p_key: KEY}); store.set(KEY); }
+  try { [users, fbs] = await Promise.all([rpc('admin_list', {p_key: KEY}), rpc('admin_feedback', {p_key: KEY})]); store.set(KEY); }
   catch(e){ if(e.forbidden){ err = 'مفتاح الإدارة غلط'; KEY = ''; store.set(''); } else err = 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.'; }
   busy = false; render();
 }
@@ -101,6 +108,7 @@ function render(){
     $('#k').onkeydown = e => { if(e.key === 'Enter') $('#login').click(); };
     return;
   }
+  const unread = fbs.filter(f => !f.is_read).length;
   const wk = Date.now() - 7*864e5;
   const active7 = users.filter(u => u.status==='active' && u.last_seen && new Date(u.last_seen) > wk).length;
   const blocked = users.filter(u => u.status==='blocked').length;
@@ -115,6 +123,8 @@ function render(){
     <div class="row between" style="margin-top:6px"><div class="row"><img src="icons/icon-192.png" alt="" style="width:40px;height:40px;border-radius:12px"><h1>إدارة مصروف البيت</h1></div>
       <button class="mini" id="refresh">${busy?'…':'تحديث'}</button></div>
     ${err ? `<div class="card err">${esc(err)}</div>` : ''}
+    <div class="seg"><button class="${view==='users'?'on':''}" data-v="users">الأكواد</button><button class="${view==='fb'?'on':''}" data-v="fb">الآراء${unread?`<span class="badge">${num(unread)}</span>`:''}</button></div>
+    ${view==='fb' ? fbHTML() : `
     <div class="stats" style="margin-top:14px">
       <div class="stat"><b>${num(users.length)}</b><span>كل الأكواد</span></div>
       <div class="stat"><b style="color:var(--accent)">${num(active7)}</b><span>فتحوا آخر أسبوع</span></div>
@@ -136,10 +146,13 @@ function render(){
           <button class="mini" data-ed="${esc(u.code)}">تعديل</button>
           <button class="mini bad" data-del="${esc(u.code)}">حذف</button></div></div>`).join('')
       : '<div class="empty">مفيش حد هنا.</div>'}</div>
-    <p class="small muted" style="text-align:center">إيقاف أي حد بيقفل التطبيق عنده أول ما يفتحه والنت شغال، ويقدر يصدّر حساباته.<br>
+    <p class="small muted" style="text-align:center">إيقاف أي حد بيقفل التطبيق عنده أول ما يفتحه والنت شغال، ويقدر يصدّر حساباته.</p>`}
+    <p class="small muted" style="text-align:center">
       <button class="mini" id="logout" style="margin-top:10px">خروج من الصفحة على الجهاز ده</button></p>`;
   $('#refresh').onclick = load;
-  $('#logout').onclick = () => { if(confirm('تخرج؟ هتحتاج المفتاح تاني.')){ KEY=''; users=[]; store.set(''); render(); } };
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
+  $('#logout').onclick = () => { if(confirm('تخرج؟ هتحتاج المفتاح تاني.')){ KEY=''; users=[]; fbs=[]; store.set(''); render(); } };
+  if(view==='fb'){ bindFb(); return; }
   $('#q').oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos); };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
   $('#add').onclick = async () => {
@@ -163,6 +176,26 @@ function render(){
     const u = users.find(x => x.code === b.dataset.del);
     if(!confirm(`تحذف كود ${u.name} خالص؟ التطبيق هيتقفل عنده، ومش هتشوفه في القايمة تاني. لو عاوز توقفه بس، استخدم «إيقاف».`)) return;
     try { await rpc('admin_delete', {p_key:KEY, p_code:u.code}); users = users.filter(x => x !== u); render(); toast('اتحذف'); } catch { toast('ما اتحذفش'); }
+  });
+}
+const KIND = {idea:['💡 فكرة','on'], problem:['⚠️ مشكلة','off'], like:['👍 عجبني','on'], other:['حاجة تانية','new']};
+function fbHTML(){
+  if(!fbs.length) return `<div class="card empty">لسه محدش بعت رأي.<br>الناس بتبعت من «ابعت رأيك» جوه التطبيق.</div>`;
+  return `<div class="card">${fbs.map(f => { const k = KIND[f.kind] || KIND.other; return `
+    <div class="fb ${f.is_read?'':'unread'}"><div class="row between"><div class="grow"><b>${esc(f.name || 'كود اتحذف')}</b> <span class="small muted">· ${ago(f.created_at)}${f.device?' · '+esc(f.device):''}</span></div>
+      <span class="pill ${k[1]}">${k[0]}</span></div>
+      <div class="msg">${esc(f.message)}</div>
+      <div class="acts"><button class="mini" data-rd="${f.id}">${f.is_read?'علّمها جديدة':'اتقرت ✓'}</button><button class="mini bad" data-fdel="${f.id}">حذف</button></div></div>`; }).join('')}</div>`;
+}
+function bindFb(){
+  document.querySelectorAll('[data-rd]').forEach(b => b.onclick = async () => {
+    const f = fbs.find(x => String(x.id) === b.dataset.rd);
+    try { await rpc('admin_feedback_read', {p_key:KEY, p_id:f.id, p_read:!f.is_read}); f.is_read = !f.is_read; render(); } catch { toast('ما اتغيرش'); }
+  });
+  document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = async () => {
+    if(!confirm('تحذف الرسالة دي؟')) return;
+    const f = fbs.find(x => String(x.id) === b.dataset.fdel);
+    try { await rpc('admin_feedback_delete', {p_key:KEY, p_id:f.id}); fbs = fbs.filter(x => x !== f); render(); toast('اتحذفت'); } catch { toast('ما اتحذفتش'); }
   });
 }
 function share(u){

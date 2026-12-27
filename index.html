@@ -176,6 +176,20 @@ nav.tabs svg{width:24px;height:24px}
 .cmpt .up{color:var(--danger)} .cmpt .down{color:var(--accent)}
 .hbar i.a{background:var(--accent)} .hbar i.b{background:#8FB9AD} .hbar i.o{background:var(--line)}
 .hbar small{font-size:10px;color:var(--muted);white-space:nowrap}
+.inp.fbt{direction:rtl;text-align:right;font-family:inherit;font-size:16px;min-height:130px;line-height:1.6;resize:vertical}
+.steps{counter-reset:st;list-style:none;padding:0;margin:16px 0 0}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.steps li::before{content:counter(st);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.share-ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--accent);color:var(--accent);vertical-align:middle;margin:0 2px}
+.share-ic svg{width:15px;height:15px}
+.intro{list-style:none;padding:0;margin:14px 0 0}
+.intro li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.intro li:first-child{border-top:0}
+.intro .em{font-size:22px;line-height:1.2;flex:none;width:30px;text-align:center}
+.dots3{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.dots3 i{width:7px;height:7px;border-radius:50%;background:var(--line)} .dots3 i.on{background:var(--accent);width:20px;border-radius:7px}
+.onbl .fxrow.off .t{text-decoration:none;opacity:.65}
 .fxc .fxi{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .fxc .fxi:first-of-type{border-top:0}
 .fxc .fxi .grow{text-align:right}
@@ -285,7 +299,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -326,6 +340,83 @@ async function activateCode(code){
     else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
   } catch(e){ licBusy = false; licErr = 'محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.'; render(); }
 }
+/* ---------- الآراء ---------- */
+const FB_KINDS = [['idea','💡 فكرة'],['problem','⚠️ مشكلة'],['like','👍 عجبني'],['other','حاجة تانية']];
+async function flushFeedback(){
+  const q = settings.fbQueue || []; if(!q.length || !lic()?.code || !navigator.onLine) return;
+  const rest = []; let sent = 0;
+  for(const it of q){
+    try { const r = await sbRpc('send_feedback', {p_code:lic().code, p_kind:it.kind, p_message:it.msg, p_ver:APP_VERSION, p_device:devName()}); if(r?.ok) sent++; }
+    catch(e){ rest.push(it); }
+  }
+  settings.fbQueue = rest; saveSettings(); if(sent) toast('اتبعت رأيك اللي كان مستني النت ✓');
+}
+window.addEventListener('online', ()=>setTimeout(flushFeedback, 1500));
+
+/* ---------- التثبيت ---------- */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+const isStandalone = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; if(settings.userName) render(); });
+const shareIcon = '<span class="share-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span>';
+function vInstall(){
+  const other = /CriOS|FxiOS|EdgiOS|GSA|FBAN|FBAV|Instagram/.test(navigator.userAgent);
+  return `<div class="wrap setup"><img class="logo" src="icons/icon-192.png" alt=""><h1>ثبّت التطبيق الأول</h1>
+    <p class="muted">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية قبل ما تبدأ، علشان حساباتك تتحفظ صح ويشتغل من غير نت.</p>
+    ${other?`<div class="card alert"><b>افتح اللينك في Safari</b><div class="small">المتصفح ده مش بيضيف التطبيق للشاشة الرئيسية. انسخ اللينك وافتحه في Safari.</div>
+      <button class="mini" style="margin-top:10px" data-act="copylink">انسخ اللينك</button></div>`:''}
+    <ol class="steps">
+      <li><div><b>اضغط زرار المشاركة ${shareIcon}</b><span class="small muted">تحت في نص الشاشة، أو من ⋯ جنب العنوان ← مشاركة.</span></div></li>
+      <li><div><b>اختار «إضافة إلى الشاشة الرئيسية»</b><span class="small muted">لو مش ظاهرة، انزل لتحت في القايمة.</span></div></li>
+      <li><div><b>اضغط «إضافة» وافتحه من الأيقونة</b><span class="small muted">هتلاقي أيقونة «مصروف البيت» على الشاشة الرئيسية.</span></div></li>
+    </ol>
+    <button class="link" style="display:block;margin:18px auto 0" data-act="skipinstall">أكمّل في المتصفح من غير تثبيت</button></div>`;
+}
+function installCard(){
+  if(!installEvt || isStandalone()) return '';
+  return `<div class="card"><div class="row between" style="gap:12px"><div class="grow"><h3 style="margin:0 0 2px">ثبّت التطبيق</h3>
+    <div class="small muted">يفتح من أيقونة على الشاشة الرئيسية ويشتغل من غير نت.</div></div><button class="mini" data-act="doinstall">ثبّت</button></div></div>`;
+}
+
+/* ---------- الترحيب والإعداد السريع ---------- */
+const FIX_SUGG = [['إيجار','home',''],['غفير','bills','bills_guard'],['إنترنت','bills','bills_net'],['كهرباء','bills','bills_elec',1],['مياه','bills','bills_water',1],
+  ['غاز','bills','bills_gas',1],['كارت الموبايل','bills','bills_mobile'],['مصاريف المدارس','edu','edu_school'],['دروس','edu','edu_lessons'],['جمعية','saving','']];
+function maybeOnboard(){
+  if(settings.onboarded || sheet || S.locked || !S.ready || S.view!=='home' || !licOk()) return;
+  settings.onboarded = true; saveSettings();
+  if(S.exps.length || S.rems.length) return;
+  openSheet('onb',{step:1, salary:'', sdate:today(), extraName:'', extraAmt:'',
+    items: FIX_SUGG.map(([name,catId,subId,varies])=>({name, catId: cat(catId)?catId:S.cats[0].id, subId: cat(catId)?.subs.some(x=>x.id===subId)?subId:'', varies:!!varies, on:false, amount:''}))});
+}
+function shOnb(){
+  const d = sheet.draft, dots = `<div class="dots3">${[1,2,3].map(i=>`<i class="${i===d.step?'on':''}"></i>`).join('')}</div>`;
+  if(d.step===1) return `${dots}<h2>أهلاً ${esc(settings.userName)} 👋</h2>
+    <p class="small muted" style="margin:0">ده كل اللي محتاج تعرفه:</p>
+    <ul class="intro">
+      <li><span class="em">➕</span><div><b>سجّل أي مصروف بزرار +</b><div class="small muted">المبلغ والبند وخلاص. وفيه آلة حاسبة 🧮 جنب المبلغ.</div></div></li>
+      <li><span class="em">✅</span><div><b>المصاريف الثابتة</b><div class="small muted">الغفير والنت والكهربا بيظهروا في الرئيسية طول الشهر، وتعلّم على كل واحد وقت ما تدفعه.</div></div></li>
+      <li><span class="em">📅</span><div><b>الشهر من القبض للقبض</b><div class="small muted">لما تقبض اضغط «إنهاء الشهر»، وتقدر تقارن كل شهر باللي قبله من التقارير.</div></div></li>
+      <li><span class="em">🔒</span><div><b>حساباتك على موبايلك بس</b><div class="small muted">ومحدش يقدر يشوفها. اعمل نسخة احتياطية كل فترة من زرار ⬇ فوق.</div></div></li>
+    </ul>
+    <button class="btn" data-act="onbnext">يلا نجهّزه (دقيقة واحدة)</button>
+    <button class="btn ghost" data-act="close">هبدأ لوحدي</button>`;
+  if(d.step===2) return `${dots}<h2>المرتب</h2>
+    <p class="small muted" style="margin:0">اكتب المرتب أو الدخل الشهري، واليوم اللي قبضت فيه. الشهر في التطبيق هيبدأ من اليوم ده.</p>
+    <input class="inp amtinp" data-df="salary" inputmode="decimal" placeholder="٠" value="${esc(d.salary)}" autocomplete="off" style="color:var(--accent)">
+    <label class="f">قبضت يوم</label><input type="date" class="inp" data-df="sdate" value="${d.sdate}" max="${today()}">
+    <button class="btn" data-act="onbnext">التالي</button>
+    <button class="btn ghost" data-act="onbskip">تخطّي</button>`;
+  return `${dots}<h2>مصاريفك الثابتة</h2>
+    <p class="small muted" style="margin:0">علّم على اللي بتدفعه كل شهر واكتب مبلغه. اللي مبلغه بيتغير زي الكهربا سيبه فاضي، وهتكتبه وقت الدفع.</p>
+    <div class="card onbl" style="margin:12px 0 0;padding:4px 16px">${d.items.map((it,k)=>`<div class="fxrow ${it.on?'':'off'}">
+      <button class="chk ${it.on?'on':''}" data-act="onbtog" data-i="${k}" aria-label="${esc(it.name)}">${it.on?'✓':''}</button>
+      <div class="grow"><div class="t">${esc(it.name)}</div></div>
+      <input class="inp fxamt" data-ob="${k}" inputmode="decimal" value="${esc(it.amount)}" placeholder="${it.varies?'بيتغير':'المبلغ'}" aria-label="مبلغ ${esc(it.name)}"></div>`).join('')}</div>
+    <label class="f">حاجة تانية؟ (اختياري)</label>
+    <div class="row"><input class="inp grow" data-df="extraName" value="${esc(d.extraName)}" placeholder="مثلاً: باص المدرسة"><input class="inp fxamt" data-df="extraAmt" inputmode="decimal" value="${esc(d.extraAmt)}" placeholder="المبلغ"></div>
+    <button class="btn" data-act="onbdone">خلصت</button>`;
+}
+
 function vLicense(){
   const L = lic(), h0 = `<div class="wrap setup"><img class="logo" src="icons/icon-192.png" alt=""><h1>مصروف البيت</h1>`;
   const err = licErr ? `<p class="small up" style="margin:8px 0 0">${esc(licErr)}</p>` : '';
@@ -509,6 +600,7 @@ function statusPill(){
 
 function render(){
   const app = $('#app');
+  if(isIOS && !isStandalone() && !settings.userName && !settings.skipInstall){ app.innerHTML = vInstall(); return; }
   if(!settings.userName || !settings.mode){ app.innerHTML = vSetup(); renderSheet(); return; }
   if(!licOk()){ app.innerHTML = vLicense(); sheet=null; $('#sheet').innerHTML=''; if(lic()?.code && !licBusy && Date.now()-(lic().checkedAt||0) > 30000) checkLicense(true); return; }
   if(S.err){ app.innerHTML = `<div class="wrap setup"><div class="card"><b>مش قادر أوصل للمزامنة</b><p class="muted">${esc(S.err)}</p><button class="btn" data-act="retry">جرّب تاني</button></div></div>`; return; }
@@ -522,7 +614,7 @@ function render(){
     <button class="fab" data-act="add" aria-label="تسجيل مصروف">+</button>
     <nav class="tabs"><div class="wrap">${tab('home','الرئيسية')}${tab('list','المصاريف')}${tab('rep','التقارير')}${tab('set','الإعدادات')}</div></nav>`;
   if(!sheet) renderSheet(); // الشيت المفتوح ما يتعادش رسمه علشان ما يضيعش اللي بتكتبه لو وصلت مزامنة
-  maybeFixedPrompt();
+  maybeFixedPrompt(); maybeOnboard();
 }
 
 function monthBar(){
@@ -585,7 +677,7 @@ function vHome(){
     ${Object.keys(byP).length>1?`<div class="small muted" style="margin-top:6px">${Object.entries(byP).map(([p,v])=>`${esc(p)}: ${money(v)}`).join(' · ')}</div>`:''}
   </div>`;
 
-  if(isCur) h += budgetAlerts(ex) + quickCard();
+  if(isCur) h += installCard() + budgetAlerts(ex) + quickCard();
   if(isCur){
     h += fixedCard(p);
   }
@@ -604,6 +696,7 @@ function vHome(){
   const allM = S.exps.filter(e=>inP(e,p)), recent = [...allM].sort(byDate).slice(0,5);
   h += `<div class="card"><div class="row between"><h3 style="margin:0">آخر المصاريف</h3>${allM.length>5?'<button class="link" data-act="go" data-v="list">الكل</button>':''}</div>
     ${recent.length ? `<div style="margin-top:6px">${recent.map(itemHTML).join('')}</div>` : '<div class="empty">لسه مفيش مصاريف الشهر ده.<br>اضغط + علشان تسجّل أول مصروف.</div>'}</div>`;
+  h += `<button class="link" data-act="fbopen" style="display:block;margin:10px auto 4px">عندك رأي أو مشكلة؟ ابعتهولنا</button>`;
   return h;
 }
 const byDate = (a,b) => b.date.localeCompare(a.date) || (b.createdAt||0)-(a.createdAt||0);
@@ -953,6 +1046,8 @@ function vSettings(){
     h += `<div class="card"><h3>المزامنة</h3><p class="small muted" style="margin-top:0">التطبيق شغال على الموبايل ده بس. فعّل المزامنة علشان تشتركوا انتوا الاتنين.</p>
       <button class="btn" data-act="synccreate">فعّل المزامنة (Firebase)</button><button class="btn ghost" data-act="syncjoin">عندي كود انضمام</button></div>`;
   }
+  h += `<div class="card"><h3>رأيك يهمنا</h3><p class="small muted" style="margin-top:0">فكرة، مشكلة، أو حاجة عجبتك؟ ابعتها من هنا وهتوصل على طول.</p>
+    <button class="btn" style="margin-top:0" data-act="fbopen">ابعت رأيك</button>${(settings.fbQueue||[]).length?`<p class="small muted" style="margin:8px 0 0">فيه ${num(settings.fbQueue.length)} رسالة مستنية النت علشان تتبعت.</p>`:''}</div>`;
   h += `<div class="card"><h3>نسخة احتياطية</h3><div class="row"><button class="btn ghost" style="margin:0" data-act="backup">حفظ نسخة</button>
     <button class="btn ghost" style="margin:0" data-act="restore">استرجاع</button></div></div>`;
   h += `<button class="btn danger" data-act="reset">خروج من التطبيق على الموبايل ده</button>
@@ -1012,8 +1107,8 @@ function renderSheet(){
   const root=$('#sheet');
   if(!sheet){ root.innerHTML=''; return; }
   const old = root.querySelector('.sheet'), scroll = old?.scrollTop||0;
-  const body = {payfx:shPayFx, fixed:shFixed, endp:shEndP, editp:shEditP, pin:shPin, sc:shSc, g:shG, goal:shGoal, export:shExport, exp:shExp, cat:shCat, rem:shRem, code:shCode, synccreate:()=>`<h2>تفعيل المزامنة</h2>${createSyncHTML()}`, syncjoin:()=>`<h2>انضمام</h2>${joinHTML()}`}[sheet.type]();
-  root.innerHTML = `<div class="scrim${old?'':' anim'}" data-act="scrim"><div class="sheet"><div class="grab"></div><button class="close" data-act="close" aria-label="رجوع">✕</button>${body}<button class="btn ghost" data-act="close">إلغاء</button></div></div>`;
+  const body = {fb:shFb, onb:shOnb, payfx:shPayFx, fixed:shFixed, endp:shEndP, editp:shEditP, pin:shPin, sc:shSc, g:shG, goal:shGoal, export:shExport, exp:shExp, cat:shCat, rem:shRem, code:shCode, synccreate:()=>`<h2>تفعيل المزامنة</h2>${createSyncHTML()}`, syncjoin:()=>`<h2>انضمام</h2>${joinHTML()}`}[sheet.type]();
+  root.innerHTML = `<div class="scrim${old?'':' anim'}" data-act="scrim"><div class="sheet"><div class="grab"></div><button class="close" data-act="close" aria-label="رجوع">✕</button>${body}${sheet.type==='onb'?'':'<button class="btn ghost" data-act="close">إلغاء</button>'}</div></div>`;
   root.querySelector('.sheet').scrollTop = scroll;
 }
 
@@ -1157,6 +1252,14 @@ function shRem(){
     <button class="btn" data-act="saverem">حفظ</button>
     ${d._new?'':'<button class="btn danger" data-act="delrem">حذف</button>'}`;
 }
+function shFb(){
+  const d = sheet.draft;
+  return `<h2>رأيك يهمنا</h2>
+    <p class="small muted" style="margin:0">اكتب أي فكرة أو مشكلة أو حاجة عجبتك، وهتوصل لصاحب التطبيق على طول.</p>
+    <div class="chips wrapc" style="margin-top:12px">${FB_KINDS.map(([k,t])=>`<button class="chip ${d.kind===k?'on':''}" data-act="fbkind" data-v="${k}">${t}</button>`).join('')}</div>
+    <textarea class="inp fbt" style="margin-top:10px" data-df="msg" maxlength="2000" placeholder="${d.kind==='problem'?'إيه اللي حصل؟ وكنت بتعمل إيه وقتها؟':'اكتب هنا…'}">${esc(d.msg)}</textarea>
+    <button class="btn" data-act="fbsend">ابعت</button>`;
+}
 function shPayFx(){
   const d = sheet.draft, r = S.rems.find(x=>x.id===d.remId), p = curP();
   return `<h2>دفع ${esc(r?r.name:'')}</h2>
@@ -1202,6 +1305,28 @@ document.addEventListener('click', async ev => {
     'do-join'(){ const o=parseJoin($('#jcode').value); if(!o) return toast('الكود مش صحيح، انسخه كله تاني');
       enableCloud(o.c, o.h, false).then(()=>{ if(!S.err) toast('انضميت ✓'); }); },
     retry(){ start(); },
+    fbopen(){ openSheet('fb',{kind:'idea', msg:''}); setTimeout(()=>$('.fbt')?.focus(),250); },
+    fbkind(){ const t=$('.fbt'); if(t) sheet.draft.msg=t.value; sheet.draft.kind=v; renderSheet(); },
+    async fbsend(){ const d=sheet.draft, msg=(d.msg||'').trim(); if(!msg) return toast('اكتب رأيك الأول');
+      const it={kind:d.kind, msg:msg.slice(0,2000), at:Date.now()}; closeSheet();
+      try { const r = await sbRpc('send_feedback', {p_code:lic()?.code, p_kind:it.kind, p_message:it.msg, p_ver:APP_VERSION, p_device:devName()});
+        if(r?.ok) return toast('اتبعت ✓ شكراً على رأيك'); if(r?.error==='too_many') return toast('بعتّ رسايل كتير النهارده، جرّب بكرة');
+        throw new Error(r?.error||'x'); }
+      catch(e){ settings.fbQueue=[...(settings.fbQueue||[]), it]; saveSettings(); toast('مفيش نت دلوقتي، هيتبعت لوحده أول ما يرجع ✓'); } },
+    copylink(){ navigator.clipboard?.writeText(location.origin+location.pathname).then(()=>toast('اتنسخ ✓ افتح Safari والصقه'),()=>toast(location.href)); },
+    skipinstall(){ settings.skipInstall=true; saveSettings(); render(); },
+    doinstall(){ if(!installEvt) return; installEvt.prompt(); installEvt.userChoice?.finally(()=>{ installEvt=null; render(); }); },
+    onbnext(){ const d=sheet.draft; if(d.step===2){ const a=calcEval(d.salary); if(String(d.salary).trim() && !(a>0)) return toast('المبلغ مش مظبوط'); } d.step++; renderSheet(); },
+    onbskip(){ sheet.draft.salary=''; sheet.draft.step=3; renderSheet(); },
+    onbtog(){ const it=sheet.draft.items[+el.dataset.i]; it.on=!it.on; renderSheet(); },
+    onbdone(){ const d=sheet.draft, sal=calcEval(d.salary), sd=d.sdate&&d.sdate<=today()?d.sdate:today(); let nF=0;
+      if(sal>0){ Store.putExp({id:uid(),type:'in',amount:sal,src:'مرتب',catId:'',subId:'',date:sd,note:'',by:settings.userName,remId:'',gameyaId:'',goalId:'',createdAt:Date.now()});
+        if(!S.periods.length) Store.putItem('periods',{id:uid(),start:sd,carry:0,choice:'none',closeExpId:'',closedAt:Date.now()}); }
+      const mk = (name,catId,subId,amt) => { const a = String(amt||'').trim() ? calcEval(amt) : 0;
+        Store.putRem({id:uid(),name,catId,subId:subId||'',day:1,lastAmount:0,auto:a>0,amount:a>0?a:0,autoSince:today()}); nF++; };
+      d.items.filter(it=>it.on).forEach(it=>mk(it.name,it.catId,it.subId,it.amount));
+      if((d.extraName||'').trim()) mk(d.extraName.trim(), cat('home')?'home':S.cats[0].id, '', d.extraAmt);
+      closeSheet(); goHome(); toast(nF||sal>0 ? 'التطبيق جاهز ✓ سجّل أي مصروف بزرار +' : 'تمام ✓ سجّل أي مصروف بزرار +', null, null, 4000); },
     licgo(){ activateCode($('#lcode')?.value); },
     licretry(){ licErr=''; checkLicense(true).then(()=>{ if(!licOk()){ licErr = navigator.onLine ? (lic()?.status==='active'?'لسه مش قادر أوصل للسيرفر، جرّب كمان شوية.':'') : 'مفيش نت دلوقتي.'; render(); } }); },
     licnew(){ settings.lic = null; saveSettings(); licErr=''; render(); },
@@ -1405,6 +1530,8 @@ document.addEventListener('input', ev => {
   else if(ds_.sub!==undefined){ sheet.draft.subs[+ds_.sub].name=t.value; }
   else if(ds_.rmf){ sheet.draft[ds_.rmf]=t.value; if(ds_.rmf==='catId'){ sheet.draft.subId=''; renderSheet(); } }
   else if(ds_.gf){ sheet.draft[ds_.gf]=t.value; if(ds_.gf==='catId' && 'subId' in sheet.draft){ sheet.draft.subId=''; renderSheet(); } }
+  else if(ds_.ob!==undefined){ const it=sheet.draft.items[+ds_.ob]; it.amount=t.value;
+    if(t.value.trim() && !it.on){ it.on=true; const row=t.closest('.fxrow'), b=row?.querySelector('.chk'); row?.classList.remove('off'); if(b){ b.classList.add('on'); b.textContent='✓'; } } }
   else if(ds_.fx!==undefined){ const d=sheet.draft; d.items[+ds_.fx].amount=t.value; const tot=fxTotal(d), on=d.items.filter(i=>i.on).length;
     const a=$('#fxtot'), b=$('#fxbtn'); if(a) a.textContent=money(tot); if(b) b.textContent = on?`خصم ${num(on)} بـ ${money(tot)}`:'مش هخصم حاجة الشهر ده'; }
   else if(ds_.cmp){ S.cmp[ds_.cmp]=t.value; if(ds_.cmp==='a' && S.cmp.b===t.value) S.cmp.b=''; render(); }
@@ -1517,7 +1644,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(!hadSW) return;
     if(!sheet && !S.locked) location.reload(); else toast('فيه تحديث جديد', 'حدّث', ()=>location.reload(), 10000); });
 }
-start(); setTimeout(()=>checkLicense(false), 1500);
+start(); setTimeout(()=>checkLicense(false), 1500); setTimeout(flushFeedback, 4000);
 </script>
 </body>
 </html>
