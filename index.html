@@ -176,6 +176,17 @@ nav.tabs svg{width:24px;height:24px}
 .cmpt .up{color:var(--danger)} .cmpt .down{color:var(--accent)}
 .hbar i.a{background:var(--accent)} .hbar i.b{background:#8FB9AD} .hbar i.o{background:var(--line)}
 .hbar small{font-size:10px;color:var(--muted);white-space:nowrap}
+.fxc .fxi{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.fxc .fxi:first-of-type{border-top:0}
+.fxc .fxi .grow{text-align:right}
+.fxc .fxi.paid .t{color:var(--muted)}
+.fxc .fxi .t{font-weight:500}
+.fxc .fxi .s{font-size:12px;color:var(--muted)}
+.fxc .fxi .s.ok{color:var(--accent)}
+.fxc .fxi .s.late{color:var(--danger)}
+.fxc .chk{width:30px;height:30px}
+.fxsum{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.fxsum b{font-variant-numeric:tabular-nums}
 .fxrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fxrow:first-child{border-top:0}
 .fxrow.off .t{text-decoration:line-through;opacity:.5}
@@ -274,7 +285,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 8;
+const APP_VERSION = 10;
 const addDays = (d,k) => { const [y,m,dd]=d.split('-').map(Number); return ds(new Date(y,m-1,dd+k)); };
 const dayCount = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;
 const lastDay = ym => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m,0)); };
@@ -323,12 +334,35 @@ function openFixed(p, list){
   openSheet('fixed',{pid:p.id, items:list.map(r=>({id:r.id, on:true, amount:String(r.amount)}))});
 }
 function maybeFixedPrompt(){
+  return; // اتلغت: المصاريف الثابتة بقت بتتدفع بند بند من الخانة في الرئيسية
   if(sheet || S.locked || !S.ready || S.view!=='home') return;
   const p = curP(); if((settings.fixedPrompted||{})[p.id]) return;
   const list = fixedPending(p).filter(r=>!r.autoSince || r.autoSince<=p.start);
   if(!list.length) return;
   settings.fixedPrompted = {...(settings.fixedPrompted||{}), [p.id]:true}; saveSettings();
   openFixed(p, list);
+}
+const fxAmount = r => +r.amount>0 ? +r.amount : (+r.lastAmount||0);
+const fxPaid = (r,p) => S.exps.filter(e=>e.remId===r.id && !isIn(e) && inP(e,p));
+function fixedCard(p){
+  if(!S.rems.length) return '';
+  let paidT = 0, leftT = 0;
+  const rows = S.rems.map(r=>{
+    const pay = fxPaid(r,p), paid = pay.length>0, amt = paid ? sum(pay) : fxAmount(r);
+    if(paid) paidT += amt; else leftT += fxAmount(r);
+    const lastD = paid ? pay.map(e=>e.date).sort().pop() : '';
+    const late = !paid && !(+r.amount>0) && r.day && today() > remDue(r,p);
+    const sub = paid ? `<span class="s ok">اتدفع ${fmtDay(lastD)}</span>`
+      : (+r.amount>0 ? `<span class="s">لسه ما اتدفعش</span>` : `<span class="s ${late?'late':''}">${r.lastAmount?'المبلغ بيتغير · آخر مرة '+num(r.lastAmount):'المبلغ بيتغير'}</span>`);
+    return `<div class="fxi ${paid?'paid':''}">
+      <button class="chk ${paid?'on':''}" data-act="${paid?'fxunpay':'fxpay'}" data-id="${r.id}" aria-label="${paid?'إلغاء دفع':'دفع'} ${esc(r.name)}">${paid?'✓':''}</button>
+      <button class="grow" data-act="${paid?'fxedit':'fxpay'}" data-id="${r.id}"><div class="t">${esc(r.name)}</div>${sub}</button>
+      <span class="amt">${amt?money(amt):'—'}</span></div>`;
+  }).join('');
+  const all = paidT+leftT;
+  return `<div class="card fxc"><div class="row between"><h3 style="margin:0 0 4px">المصاريف الثابتة</h3><button class="link" data-act="go" data-v="set">تعديل</button></div>${rows}
+    <div class="bar" style="margin-top:10px"><i style="width:${all?paidT/all*100:0}%;background:var(--accent)"></i></div>
+    <div class="fxsum"><span>المدفوع <b class="down">${money(paidT)}</b></span><span>المتبقي <b>${money(leftT)}</b></span></div></div>`;
 }
 function calcEval(x){
   x = String(x||'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/٫/g,'.');
@@ -394,7 +428,7 @@ async function start(){
   S.err=''; S.ready=false;
   try { navigator.storage?.persist?.().catch(()=>{}); } catch {}
   if(settings.appVer!==APP_VERSION){ const upgraded = !!settings.userName && settings.mode; settings.appVer=APP_VERSION; saveSettings();
-    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ فيه دلوقتي خصم المصاريف الثابتة أول كل شهر', null, null, 5000), 900); }
+    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ المصاريف الثابتة بقت بتتعلّم بند بند وقت الدفع', null, null, 5000), 900); }
   if(!settings.userName || !settings.mode){ render(); return; }
   Store = settings.mode==='cloud' ? Cloud : Local;
   try { await Store.init(); }
@@ -495,16 +529,7 @@ function vHome(){
 
   if(isCur) h += budgetAlerts(ex) + quickCard();
   if(isCur){
-    const fp = fixedPending(p);
-    if(fp.length) h += `<div class="card"><div class="row between" style="gap:12px"><div class="grow"><h3 style="margin:0 0 2px">مصاريف ثابتة لسه ما اتخصمتش</h3>
-      <div class="small muted">${fp.map(r=>esc(r.name)).join('، ')} · ${money(sum(fp))}</div></div><button class="mini" data-act="fixopen">خصم</button></div></div>`;
-    const due = dueReminders();
-    if(due.length) h += `<div class="card"><h3>لسه ما اتسجلش الشهر ده</h3>${due.map(r=>`
-      <button class="due" data-act="payrem" data-id="${r.id}">
-        <span class="dot" style="background:${catColor(r.catId)}"></span>
-        <span class="grow">${esc(r.name)}${r.lastAmount?`<span class="small muted"> · آخر مرة ${money(r.lastAmount)}</span>`:''}</span>
-        <span class="tag ${r.late?'late':r.soon?'soon':''}">${r.late?'متأخر':fmtDay(r.due)}</span>
-      </button>`).join('')}</div>`;
+    h += fixedCard(p);
   }
 
   if(isCur) h += gameyaCard() + goalsCard();
@@ -854,13 +879,13 @@ function vSettings(){
     ${S.goals.length ? S.goals.map(g=>`<button class="item" data-act="editgoal" data-id="${g.id}"><span class="dot" style="background:#0891B2"></span>
       <span class="grow"><div class="t">${esc(g.name)}</div><div class="s">${money(goalSaved(g))} من ${money(g.target)}</div></span></button>`).join('')
     : '<p class="small muted" style="margin:8px 0 0">مثلاً مصيف أو عربية: حط المبلغ، وكل ما تحوّش له يتحسب.</p>'}</div>`;
-  { const fx = [...S.rems].sort((a,b)=>(isAuto(b)-isAuto(a)) || a.day-b.day), autos = S.rems.filter(isAuto);
+  { const fx = S.rems, autos = S.rems.filter(isAuto);
   h += `<div class="card"><div class="row between"><h3 style="margin:0">المصاريف الثابتة</h3><button class="link" data-act="newrem">+ مصروف ثابت</button></div>
     ${fx.length ? fx.map(r=>`<button class="item" data-act="editrem" data-id="${r.id}"><span class="dot" style="background:${catColor(r.catId)}"></span>
-      <span class="grow"><div class="t">${esc(r.name)}</div><div class="s">${isAuto(r)?'بيتخصم أول كل شهر':`تذكير يوم ${num(r.day)} · المبلغ بيتغير`} · ${esc(subName(r.catId,r.subId)||catName(r.catId))}</div></span>
+      <span class="grow"><div class="t">${esc(r.name)}</div><div class="s">${isAuto(r)?'مبلغ ثابت':'المبلغ بيتغير'} · ${esc(subName(r.catId,r.subId)||catName(r.catId))}</div></span>
       ${isAuto(r)?`<span class="amt">${money(r.amount)}</span>`:''}</button>`).join('')
-      + (autos.length?`<div class="row between small muted" style="padding-top:10px;border-top:1px solid var(--line)"><span>إجمالي اللي بيتخصم كل شهر</span><b style="color:var(--ink)">${money(sum(autos))}</b></div>`:'')
-    : '<p class="small muted" style="margin:8px 0 0">زي الإيجار والغفير والإنترنت: حط المبلغ مرة واحدة، والتطبيق يخصمه أول كل شهر بعد ما توافق. واللي مبلغه بيتغير زي الكهربا، خليه تذكير بس.</p>'}</div>`; }
+      + (autos.length?`<div class="row between small muted" style="padding-top:10px;border-top:1px solid var(--line)"><span>إجمالي المبالغ الثابتة كل شهر</span><b style="color:var(--ink)">${money(sum(autos))}</b></div>`:'')
+    : '<p class="small muted" style="margin:8px 0 0">زي الغفير والنت والكهربا: بتظهر في الرئيسية طول الشهر، وتعلّمي على كل واحد وقت ما تدفعيه.</p>'}</div>`; }
   if(settings.mode==='cloud'){
     h += `<div class="card"><h3>المزامنة</h3><p class="small muted" style="margin-top:0">علشان الموبايل التاني ينضم، ابعتله كود الانضمام ويحطه في أول شاشة.</p>
       <button class="btn" data-act="sharecode">ابعت كود الانضمام</button></div>`;
@@ -927,7 +952,7 @@ function renderSheet(){
   const root=$('#sheet');
   if(!sheet){ root.innerHTML=''; return; }
   const old = root.querySelector('.sheet'), scroll = old?.scrollTop||0;
-  const body = {fixed:shFixed, endp:shEndP, editp:shEditP, pin:shPin, sc:shSc, g:shG, goal:shGoal, export:shExport, exp:shExp, cat:shCat, rem:shRem, code:shCode, synccreate:()=>`<h2>تفعيل المزامنة</h2>${createSyncHTML()}`, syncjoin:()=>`<h2>انضمام</h2>${joinHTML()}`}[sheet.type]();
+  const body = {payfx:shPayFx, fixed:shFixed, endp:shEndP, editp:shEditP, pin:shPin, sc:shSc, g:shG, goal:shGoal, export:shExport, exp:shExp, cat:shCat, rem:shRem, code:shCode, synccreate:()=>`<h2>تفعيل المزامنة</h2>${createSyncHTML()}`, syncjoin:()=>`<h2>انضمام</h2>${joinHTML()}`}[sheet.type]();
   root.innerHTML = `<div class="scrim${old?'':' anim'}" data-act="scrim"><div class="sheet"><div class="grab"></div><button class="close" data-act="close" aria-label="رجوع">✕</button>${body}<button class="btn ghost" data-act="close">إلغاء</button></div></div>`;
   root.querySelector('.sheet').scrollTop = scroll;
 }
@@ -1062,19 +1087,23 @@ function shCat(){
 }
 
 function shRem(){
-  const d = sheet.draft, c = cat(d.catId)||S.cats[0], auto = !!d.auto;
-  const M = (k,t) => `<button class="${(k==='auto')===auto?'on':''}" data-act="rmode" data-v="${k}">${t}</button>`;
+  const d = sheet.draft, c = cat(d.catId)||S.cats[0];
   return `<h2>${d._new?'مصروف ثابت جديد':'تعديل المصروف الثابت'}</h2>
-    <label class="f">الاسم</label><input class="inp" data-rmf="name" value="${esc(d.name)}" placeholder="${auto?'مثلاً: الإيجار':'مثلاً: فاتورة الكهرباء'}">
-    <div class="seg" style="margin-top:14px">${M('auto','مبلغ ثابت يتخصم لوحده')}${M('remind','مبلغه بيتغير')}</div>
-    ${auto ? `<label class="f">المبلغ كل شهر</label><input class="inp" data-rmf="amount" inputmode="decimal" value="${esc(d.amount||'')}" placeholder="مثلاً ٣٠٠٠">
-      <p class="small muted" style="margin:6px 0 0">أول كل شهر هتظهرلك رسالة بالمصاريف الثابتة، تشيل منها اللي مش عاوزه أو تغيّر مبلغه، وتخصمهم مرة واحدة.</p>`
-    : `<label class="f">يوم كام في الشهر؟</label><input class="inp" data-rmf="day" inputmode="numeric" value="${d.day}">
-      <p class="small muted" style="margin:6px 0 0">هيظهرلك في الرئيسية لحد ما تسجّله، وانت بتكتب المبلغ كل مرة.</p>`}
+    <label class="f">الاسم</label><input class="inp" data-rmf="name" value="${esc(d.name)}" placeholder="مثلاً: الغفير">
+    <label class="f">المبلغ كل شهر</label><input class="inp" data-rmf="amount" inputmode="decimal" value="${+d.amount>0?esc(d.amount):''}" placeholder="مثلاً ٣٠٠">
+    <p class="small muted" style="margin:6px 0 0">لو المبلغ بيتغير كل شهر زي الكهربا والمياه، سيبيه فاضي واكتبيه وقت الدفع.</p>
     <label class="f">البند</label><select class="inp" data-rmf="catId">${S.cats.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
     <label class="f">البند الفرعي</label><select class="inp" data-rmf="subId"><option value="">بدون</option>${c.subs.map(s=>`<option value="${s.id}" ${d.subId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <button class="btn" data-act="saverem">حفظ</button>
     ${d._new?'':'<button class="btn danger" data-act="delrem">حذف</button>'}`;
+}
+function shPayFx(){
+  const d = sheet.draft, r = S.rems.find(x=>x.id===d.remId), p = curP();
+  return `<h2>دفع ${esc(r?r.name:'')}</h2>
+    <p class="small muted" style="margin:0">${+r?.amount>0?'غيّري المبلغ لو اختلف المرة دي.':'اكتبي مبلغ المرة دي.'}</p>
+    <div class="amtwrap"><input class="inp amtinp" data-df="amount" inputmode="decimal" placeholder="٠" value="${esc(d.amount)}" autocomplete="off"><button class="calcbtn ${d._calc!==undefined?'on':''}" data-act="calc" aria-label="آلة حاسبة">🧮</button></div>${calcPad(d)}
+    <label class="f">تاريخ الدفع</label><input type="date" class="inp" data-df="date" value="${d.date}" min="${p.start}" max="${today()}">
+    <button class="btn" data-act="fxpaydo">تم الدفع</button>`;
 }
 function fxTotal(d){ return d.items.filter(i=>i.on).reduce((t,i)=>t+(calcEval(i.amount)||0),0); }
 function shFixed(){
@@ -1243,6 +1272,19 @@ document.addEventListener('click', async ev => {
     newrem(){ openSheet('rem',{_new:true,id:uid(),name:'',catId:'bills',subId:'',day:1,lastAmount:0,auto:true,amount:''}); if(!cat('bills')) sheet.draft.catId=S.cats[0].id; renderSheet(); },
     rmode(){ sheet.draft.auto = v==='auto'; if(sheet.draft.auto && !sheet.draft.amount && sheet.draft.lastAmount) sheet.draft.amount=String(sheet.draft.lastAmount); renderSheet(); },
     fixopen(){ openFixed(curP()); },
+    fxpay(){ const r=S.rems.find(x=>x.id===id); if(!r) return; const a=fxAmount(r);
+      openSheet('payfx',{remId:r.id, amount:a?String(a):'', date:today()}); setTimeout(()=>{const i=$('.amtinp'); i?.focus(); i?.select();},250); },
+    fxpaydo(){ const d=sheet.draft, r=S.rems.find(x=>x.id===d.remId), p=curP(); if(!r) return closeSheet();
+      if(d._calc){ const c=calcEval(d._calc); if(c>0) d.amount=String(c); }
+      const a=calcEval(d.amount); if(!(a>0)) return toast('اكتبي المبلغ');
+      if(!d.date || d.date<p.start || d.date>today()) return toast('التاريخ لازم يبقى من '+fmtDay(p.start)+' للنهارده');
+      Store.putExp({id:uid(),type:'out',amount:a,catId:r.catId,subId:r.subId||'',date:d.date,note:r.name,by:settings.userName,remId:r.id,gameyaId:'',goalId:'',fixed:true,createdAt:Date.now()});
+      Store.putRem({...r,lastAmount:a}); closeSheet(); const bn=budgetNote(r.catId);
+      toast('اتدفع '+r.name+' ✓'+bn, null, null, bn?5000:0); },
+    fxunpay(){ const r=S.rems.find(x=>x.id===id); if(!r) return; const pay=fxPaid(r,curP()).map(clone); if(!pay.length) return;
+      pay.forEach(e=>Store.delExp(e.id));
+      toast('اتشال دفع '+r.name+' واتلغى الخصم', 'تراجع', ()=>{ pay.forEach(e=>Store.putExp(e)); toast('رجع ✓'); }, 6000); },
+    fxedit(){ const r=S.rems.find(x=>x.id===id); const e=r && fxPaid(r,curP()).sort((a,b)=>b.date.localeCompare(a.date))[0]; if(e) openSheet('exp',{...e,amount:String(e.amount)}); },
     fxtog(){ const it=sheet.draft.items[+el.dataset.i]; it.on=!it.on; renderSheet(); },
     fxdo(){ const d=sheet.draft, p=allPeriods().find(x=>x.id===d.pid)||curP(), made=[], skip=[];
       for(const i of d.items){ if(!i.on){ skip.push(i.id); continue; }
@@ -1257,7 +1299,11 @@ document.addEventListener('click', async ev => {
         made.forEach(e=>Store.delExp(e.id)); const s2={...(settings.fixedSkip||{})}; s2[p.id]=(s2[p.id]||[]).filter(x=>!skip.includes(x)); settings.fixedSkip=s2; saveSettings(); render(); toast('رجع ✓'); }, 7000); },
     editrem(){ openSheet('rem',clone(S.rems.find(x=>x.id===id))); },
     saverem(){ const d=sheet.draft, old=S.rems.find(x=>x.id===d.id);
-      if(!d.name.trim()) return toast('اكتب الاسم');
+      if(!d.name.trim()) return toast('اكتبي الاسم');
+      { const a = String(d.amount||'').trim() ? calcEval(d.amount) : 0; if(isNaN(a)||a<0) return toast('المبلغ مش مظبوط');
+        Store.putRem({...(old||{}), id:d.id, name:d.name.trim(), catId:d.catId, subId:d.subId||'', day:(old&&old.day)||Math.round(parseNum(d.day))||1,
+          lastAmount:(old&&old.lastAmount)||0, auto:a>0, amount:a||0, autoSince:(old&&old.autoSince)||today()});
+        closeSheet(); return toast('اتحفظ ✓'); }
       if(d.auto){ const a=calcEval(d.amount); if(!(a>0)) return toast('اكتب المبلغ اللي بيتخصم كل شهر');
         Store.putRem({id:d.id,name:d.name.trim(),catId:d.catId,subId:d.subId||'',day:Math.round(parseNum(d.day))||1,lastAmount:d.lastAmount||0,auto:true,amount:a,autoSince:(old&&isAuto(old)&&old.autoSince)||today()});
         closeSheet(); return toast(old&&isAuto(old)?'اتحفظ ✓':'اتحفظ ✓ هيتخصم أول كل شهر'); }
