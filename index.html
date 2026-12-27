@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مصروف البيت</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2E7D6B">
+<meta name="theme-color" content="#F6F2EA">
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,27 +14,25 @@
 <meta name="apple-mobile-web-app-title" content="مصروف البيت">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Changa:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F5F2EC; --card:#FFFFFF; --ink:#1E2826; --muted:#6C7673; --line:#E5E0D6;
-  --accent:#2E7D6B; --accent-ink:#FFFFFF; --accent-soft:#E3F0EC;
+  --bg:#F6F2EA; --card:#FFFDF8; --ink:#1D1B17; --muted:#857E72; --line:#ECE5D8; --paper:#EFE7D8;
+  --accent:#0F766E; --accent2:#0B5A54; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC;
   --danger:#C2410C; --danger-soft:#FBE9E1; --warn:#B45309; --warn-soft:#FDF1DC;
-  --shadow:0 1px 2px rgba(30,40,38,.06),0 4px 14px rgba(30,40,38,.05);
-  --r:16px;
+  --shadow:0 1px 2px rgba(40,30,20,.05),0 6px 18px rgba(40,30,20,.05);
+  --r:20px;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#121715; --card:#1B2220; --ink:#E9EEEC; --muted:#93A09B; --line:#2A3330;
-    --accent:#4FB39A; --accent-ink:#0E1513; --accent-soft:#1D332D;
-    --danger:#F0845A; --danger-soft:#3A2219; --warn:#E6A94F; --warn-soft:#352914;
-    --shadow:none;
-  }
+html[data-mode=dark]{
+  --bg:#121212; --card:#1E1D1B; --ink:#F3EFE7; --muted:#9A9388; --line:#2E2C29; --paper:#2A2825;
+  --danger:#F0845A; --danger-soft:#3A2219; --warn:#E6A94F; --warn-soft:#352914;
+  --shadow:none;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.5;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+html[lang=en] body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
@@ -52,7 +50,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .pill.local{background:var(--line);color:var(--muted)}
 
 /* cards */
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;margin:12px 0}
 .card h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600}
 .big{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
 .muted{color:var(--muted)} .small{font-size:13px}
@@ -113,15 +111,15 @@ textarea.inp{min-height:110px;direction:ltr;text-align:left;font-size:13px;font-
 .x{width:46px;flex:none;border-radius:12px;border:1px solid var(--line);color:var(--danger);font-size:18px}
 
 /* nav */
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .wrap{display:flex;padding:0 8px}
-nav.tabs button{flex:1;padding:9px 0 10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs button.on{color:var(--accent);font-weight:600}
-nav.tabs svg{width:24px;height:24px}
-.fab{position:fixed;z-index:7;left:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));
-  width:60px;height:60px;border-radius:20px;background:var(--accent);color:var(--accent-ink);font-size:32px;line-height:60px;
-  box-shadow:0 6px 18px rgba(46,125,107,.35)}
+nav.dock{position:fixed;z-index:6;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+nav.dock .in{pointer-events:auto;max-width:528px;margin:0 auto;width:calc(100% - 32px);height:66px;border-radius:24px;display:flex;align-items:center;justify-content:space-around;
+  background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+nav.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);width:60px}
+nav.dock button.on{color:var(--accent);font-weight:700}
+nav.dock svg{width:23px;height:23px}
+nav.dock .plus{width:62px;height:62px;margin-top:-30px;border-radius:21px;background:linear-gradient(160deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;
+  box-shadow:0 10px 22px var(--accent-shadow);border:4px solid var(--bg)}
+nav.dock .plus svg{width:28px;height:28px}
 
 /* sheet */
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(10,15,14,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -134,10 +132,10 @@ nav.tabs svg{width:24px;height:24px}
 @keyframes up{from{transform:translateY(30px);opacity:.6}}
 @keyframes fade{from{opacity:0}}
 
-#toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));
+#toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));
   background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;pointer-events:auto}
-#toast button{color:var(--accent-soft);font-weight:700;margin-inline-start:12px;text-decoration:underline}
+#toast button{color:var(--bg);font-weight:700;margin-inline-start:12px;text-decoration:underline}
 .lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
 .dots{display:flex;gap:16px;margin:22px 0 8px;direction:ltr}
 .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
@@ -225,6 +223,103 @@ nav.tabs svg{width:24px;height:24px}
 .hbar i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--accent)}
 .hbar span{font-size:11px;color:var(--muted);white-space:nowrap}
 .code{direction:ltr;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:90px;overflow:auto}
+
+/* ===== الشكل الجديد (الظروف) ===== */
+.ttl,.sec b,.sheet h2,.card h3.t2{font-family:Changa,"IBM Plex Sans Arabic",sans-serif;font-weight:800}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hello{font-size:12.5px;color:var(--muted);line-height:1.3}
+.ttl{font-size:26px;line-height:1.15}
+.hbtn{border:1px solid var(--line);box-shadow:none;border-radius:14px;width:40px;height:40px}
+.tile{display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent);width:36px;height:36px;border-radius:11px}
+.tile svg{width:56%;height:56%}
+.env{position:relative;border-radius:26px;padding:94px 18px 16px;color:#fff;background:linear-gradient(160deg,var(--accent),var(--accent2));overflow:hidden;margin:12px 0;box-shadow:0 12px 28px var(--accent-shadow)}
+.env .flap{position:absolute;inset:0 0 auto 0;width:100%;height:80px}
+.env .seal{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.env .seal svg{width:18px;height:18px}
+.env .nav{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.env .nav button{width:32px;height:32px;border-radius:50%;color:#fff;font-size:18px;background:rgba(255,255,255,.12)}
+.env .nav button:disabled{opacity:.3}
+.env .tagp{font-size:12px;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:99px;white-space:nowrap}
+.env .lbl{font-size:13px;opacity:.88;text-align:center}
+.env .bigm{text-align:center;font-size:42px;font-weight:700;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.env .bigm small{font-size:18px;opacity:.8}
+.notes{display:flex;gap:3px;margin:12px 0 7px;height:10px;direction:ltr}
+html[dir=rtl] .notes{direction:rtl}
+.notes i{flex:1;border-radius:3px;background:rgba(255,255,255,.92)}
+.notes i.u{background:rgba(255,255,255,.22)}
+.env .sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.92;flex-wrap:wrap}
+.env .ech{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.env .ech span,.env .ech button{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:12px;color:#fff}
+.env.neg .bigm{color:#FFE1D6}
+.allow{display:flex;align-items:center;gap:12px}
+.allow .g{flex:1}
+.allow .t{font-size:12.5px;color:var(--muted)}
+.allow b{font-size:22px;font-variant-numeric:tabular-nums}
+.allow svg.ring{width:50px;height:50px;flex:none}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+.sec b{font-size:18px}
+.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.me{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 9px 9px;overflow:hidden;text-align:start;min-width:0}
+.me::before{content:"";position:absolute;top:0;left:0;right:0;height:18px;background:linear-gradient(to bottom right,transparent 48%,var(--line) 50%,transparent 53%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 48%,var(--line) 50%,transparent 53%) right/50% 100% no-repeat}
+.me .h{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .h svg{width:15px;height:15px;flex:none;color:var(--accent)}
+.me .r{font-size:15px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.me .r small{font-size:10.5px;color:var(--muted);font-weight:400}
+.me .bar{height:5px;margin-top:6px;background:var(--accent-soft)}
+.me .bar i{background:var(--accent)}
+.me.low .bar i{background:var(--danger)} .me.low .r{color:var(--danger)}
+.me.add{display:grid;place-items:center;color:var(--muted);border-style:dashed;font-size:13px;padding:18px 6px}
+.rcpt{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 4px 4px;padding:4px 14px 14px;
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) bottom/14px 9px repeat-x;
+  mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) bottom/14px 9px repeat-x}
+.rcpt .item{border-top:1px dashed var(--line)} .rcpt .item:first-child{border-top:0}
+.rcpt .tot{display:flex;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:10px;margin-top:2px;font-weight:700}
+.qtiles{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
+.qtiles::-webkit-scrollbar{display:none}
+.qt{flex:none;width:64px;text-align:center;font-size:11.5px;line-height:1.3}
+.qt .tile{width:54px;height:54px;border-radius:17px;margin:0 auto 5px}
+.qt span{display:block;color:var(--muted);font-size:10.5px}
+.qt.add .tile{background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:14px}
+.cchip svg{width:17px;height:17px;color:var(--accent)}
+.cchip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.cchip.add{border-style:dashed;color:var(--muted)}
+.impact{display:flex;align-items:center;gap:10px;background:var(--card);border:1px dashed var(--accent);border-radius:16px;padding:10px 12px;margin-top:12px;font-size:13.5px}
+.impact .ar{color:var(--accent);font-weight:700}
+.impact.bad{border-color:var(--danger)} .impact.bad .ar{color:var(--danger)}
+.amtbig{border:0;background:transparent;font-size:48px;font-weight:700;text-align:center;width:100%;outline:none;padding:4px 50px;font-variant-numeric:tabular-nums;min-height:70px}
+.amtcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 6px 6px;text-align:center}
+.amtcard .k{font-size:12.5px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cal i{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--muted);background:var(--paper)}
+.cal i.w{aspect-ratio:auto;background:none;font-size:10.5px}
+.cal i.e{background:none}
+.cal i.f{background:none;border:1px dashed var(--line)}
+.cal i.t{outline:2px solid var(--ink);outline-offset:1px}
+.calk{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:8px;font-size:11px;color:var(--muted)}
+.calk i{width:13px;height:13px;border-radius:4px}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin:4px 0 10px}
+.grpx .gh{font-size:12.5px;color:var(--muted);margin:16px 8px 6px}
+.swe{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.swe button{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0;border-radius:12px}
+.swe svg{display:block;margin:0 auto 4px;width:44px;height:34px}
+.swe button.on{color:var(--ink);font-weight:700;background:var(--paper)}
+.ipick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ipick button{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:var(--paper);color:var(--muted)}
+.ipick button svg{width:22px;height:22px}
+.ipick button.on{background:var(--accent-soft);color:var(--accent);outline:2px solid var(--accent)}
+.item .tile{width:38px;height:38px}
+.fxc .tile{width:34px;height:34px}
+.chk{border-radius:50%}
+.btn{background:linear-gradient(160deg,var(--accent),var(--accent2));border-radius:16px}
+.btn.ghost,.btn.danger{background:transparent}
+.monthbar button{border:1px solid var(--line);box-shadow:none}
+html[dir=ltr] .catrow,html[dir=ltr] .item,html[dir=ltr] .due,html[dir=ltr] .choice,html[dir=ltr] .fxc .fxi .grow{text-align:left}
+html[dir=ltr] .close{float:right;margin:-4px 0 0 -4px}
+html[dir=ltr] .cmpt th:first-child,html[dir=ltr] .cmpt td:first-child{text-align:left}
+html[dir=ltr] .cmpt th,html[dir=ltr] .cmpt td{text-align:right}
+html[dir=ltr] .inp.fbt{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -250,6 +345,73 @@ const DEFAULT_CATS = [
   {id:'saving', name:'ادخار', color:'#0891B2', budget:0, subs:[]},
 ];
 
+/* ============ الأيقونات ============ */
+const GL = {
+  cart: '<path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  bolt: '<path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/>',
+  drop: '<path d="M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
+  flame: '<path d="M12 22a6.5 6.5 0 0 0 6.5-6.5c0-4.5-4-6.5-4.5-10.5-2.5 2-3 4.5-3 6-1-.5-2-2-2-3.5C7 9.5 5.5 12 5.5 15.5A6.5 6.5 0 0 0 12 22z"/>',
+  wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a4.8 4.8 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/>',
+  bus: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9M3.5 9h17M3.5 15h17"/>',
+  basket: '<path d="M4 9h16l-1.5 10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5zM8.5 9 12 3.5 15.5 9"/><path d="M9.5 13v4M14.5 13v4"/>',
+  coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+  sparkle: '<path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/>',
+  home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+  bread: '<path d="M3.5 16C3.5 11.3 7.3 8 12 8s8.5 3.3 8.5 8v2.5h-17z"/><path d="M8.5 11.5 7.5 14M12.5 10.5l-1 3M16.5 11.5l-1 2.5"/>',
+  fork: '<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M10 3v5M7 8h3M10 3v8a2 2 0 0 1-1 1.7"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  car: '<path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17.5" r="1.7"/><circle cx="16" cy="17.5" r="1.7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  chart: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+  palette: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5-1-1.5-1-3s1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  key: '<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M14.5 7.5l2 2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  backup: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  envelopes: '<rect x="6" y="3" width="12" height="5" rx="1.5" opacity=".55"/><rect x="4.5" y="5.5" width="15" height="5" rx="1.5" opacity=".8"/><rect x="3" y="8.5" width="18" height="12" rx="2.5"/><path d="m3.5 9.5 8.5 6 8.5-6"/>',
+  burger: '<path d="M4 10a8 5 0 0 1 16 0z"/><path d="M3.5 13.5h17"/><path d="M4.5 16.5h15a0 0 0 0 1 0 0 2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5z"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M9.5 13.5c1.5 1.3 3.5 1.3 5 0"/>',
+  scooter: '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18" cy="17.5" r="2.5"/><path d="M8.5 17.5h7l2-6.5h-4"/><path d="M15.5 11 13 6h-2.5"/><rect x="3" y="8" width="7" height="5.5" rx="1"/>',
+  coffee: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+  pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2.5 10h19M9 6.5c0-1.5 6-1.5 6 0"/><path d="M12 4.5v2"/>',
+  dumbbell: '<path d="M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5M6.5 12h11"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-3.5-6-3-5-.5.5 1 3 .5 5 .5zM12 8c2-3.5 6-3 5-.5-.5 1-3 .5-5 .5z"/>',
+  pill: '<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="m9.5 8.5 5 7.5"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  shirt: '<path d="M8 3 3.5 6l2 4 2-1V21h9V9l2 1 2-4L16 3c0 2-1.8 3-4 3S8 5 8 3z"/>',
+};
+Object.assign(GL, {
+  umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/><path d="M12 3v0"/>',
+  wrench: '<path d="M14.5 6.5a4 4 0 0 0 5.2 5.2L13 18.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4"/><path d="M5 19l3-3"/>',
+  plane: '<path d="M10.5 13.5 4 11l1.5-1.5 7 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 7L15 22l-2.5-6.5L9 19v3l-1.5-1.5L6 17l-3.5-1.5L4 14h3z"/>',
+  baby: '<circle cx="12" cy="12" r="8.5"/><path d="M9 11h.01M15 11h.01M9.5 15c1.4 1.2 3.6 1.2 5 0"/><path d="M12 3.5c-1.5 1.5-1 3 .5 3"/>',
+  tag: '<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.3"/>',
+});
+const ico = (k, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k]||GL.tag}</svg>`;
+const ICON_KEYS = ['cart','fork','scooter','coffee','bread','bolt','drop','flame','wifi','phone','shield','book','bus','car','basket','home','key','heart','pill','shirt','gift','dumbbell','coins','umbrella','wrench','plane','baby','sparkle','tag','envelopes'];
+const ICON_RULES = [
+  [/برا|مطعم|دليفر|ديليفر|اوردر|طلبات|تيك/, 'scooter'], [/كافيه|قهوه|كافي|كوفي/, 'coffee'], [/عيش|خبز|فرن/, 'bread'],
+  [/سوبر|ماركت|بقال|خضار|فاكه|لحم|فراخ|جزار|تموين/, 'cart'], [/اكل|طعام|غدا|عشا|فطار|وجب/, 'fork'],
+  [/كهربا/, 'bolt'], [/مياه|ميه|مايه/, 'drop'], [/غاز|انبوب/, 'flame'], [/نت$|انترنت|واي|راوتر|^نت/, 'wifi'],
+  [/موبايل|تليفون|رصيد|شحن|خط/, 'phone'], [/غفير|حارس|امن|بواب/, 'shield'], [/فواتير|فاتور/, 'bolt'],
+  [/تعليم|مدرس|دروس|درس|كتب|جامع|كورس|كليه|حضان/, 'book'], [/بنزين|عربيه|سياره|جراج|ركن|سولار/, 'car'],
+  [/مواصلات|اوبر|تاكسي|مترو|اتوبيس|ميكروباص|كريم/, 'bus'], [/ايجار|شقه/, 'key'], [/مستلزمات|منظفات|ادوات/, 'basket'],
+  [/بيت|منزل/, 'home'], [/علاج|دوا|صيدلي|روشت/, 'pill'], [/صحه|دكتور|كشف|مستشفي|تحاليل|اسنان/, 'heart'],
+  [/لبس|هدوم|جزم|ملابس/, 'shirt'], [/هدي|هدايا|مناسب|عيد|فرح/, 'gift'], [/تمرين|جيم|نادي|رياض/, 'dumbbell'],
+  [/ادخار|توفير|جمعي|تحويش|استثمار|دهب/, 'coins'], [/طوارئ|طوارى/, 'umbrella'], [/صيان|تصليح|سباك|كهربائي/, 'wrench'],
+  [/سفر|مصيف|رحل|فسح|خروج/, 'plane'], [/اطفال|بيبي|حفاض|لبن اطفال|ولاد/, 'baby'], [/شخصي|شخصيه/, 'sparkle'],
+];
+const guessIcon = name => { const n = String(name||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'); for(const [re,k] of ICON_RULES) if(re.test(n)) return k; return ''; };
+
 /* ============ أدوات ============ */
 const $ = s => document.querySelector(s);
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -261,25 +423,162 @@ const pad = n => String(n).padStart(2,'0');
 const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today = () => ds(new Date());
 const thisMonth = () => today().slice(0,7);
-const num = n => Math.round(n).toLocaleString('ar-EG');
-const money = n => num(n) + ' ج.م';
+const num = n => Math.round(n).toLocaleString(LOC());
+const money = n => num(n) + (settings.lang==='en' ? ' EGP' : ' ج.م');
 const parseNum = s => parseFloat(String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[٫,]/g,'.').replace(/[^\d.]/g,''));
-const monthName = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); };
-const shortMonth = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('ar-EG',{month:'short'}); };
-const dayName = d => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}); };
+const monthName = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'}); };
+const shortMonth = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString(LOC(),{month:'short'}); };
+const dayName = d => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}); };
 const addMonth = (ym,k) => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m-1+k,1)).slice(0,7); };
 const when = ts => { if(!ts) return '';
-  const d=new Date(ts), t=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}), k=ds(d), y=new Date(); y.setDate(y.getDate()-1);
-  return k===today() ? 'النهارده '+t : k===ds(y) ? 'امبارح '+t : d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+t; };
+  const d=new Date(ts), t=d.toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'}), k=ds(d), y=new Date(); y.setDate(y.getDate()-1);
+  return k===today() ? 'النهارده '+t : k===ds(y) ? 'امبارح '+t : d.toLocaleDateString(LOC(),{day:'numeric',month:'short'})+' '+t; };
 const sum = a => a.reduce((t,e)=>t+(+e.amount||0),0);
 let toastT, toastFn;
 const toast = (msg, action, fn, ms) => { const t=$('#toast'); t.innerHTML = esc(msg) + (action?`<button data-act="toastact">${esc(action)}</button>`:''); toastFn=fn;
   t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); toastFn=null; }, ms || (action?4500:2200)); };
 const norm = s => String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
 
+/* ============ الترجمة (English) ============ */
+const LOC = () => settings?.lang==='en' ? 'en-US' : 'ar-EG';
+const AR_RE = /[\u0621-\u064A]/, AR_ANY = /[\u0600-\u06FF←]/;
+const enPunct = x => x.replace(/،/g,',').replace(/؟/g,'?').replace(/٪/g,'%').replace(/←/g,'→').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+const SEP_RE = /(\s*[0-9٠-٩][0-9٠-٩٬،,.٫:\/\-]*\s*[٪%]?\s*|\s*[·،:()\[\]\/←→›‹↑↓✓✕—«»؟?!+=…\n|•⚠🎉💡⚠️👍]+\s*)/;
+const EN_PAT = [];
+let EN = {};
+function trS(str){
+  if(!str || !AR_ANY.test(str)) return str;
+  if(!AR_RE.test(str)) return enPunct(str);
+  const k = str.trim(); if(EN[k]!==undefined) return str.replace(k, EN[k]);
+  for(const [re,f] of EN_PAT){ const m = k.match(re); if(m) return enPunct(str.replace(k, typeof f==='function' ? f(...m.slice(1)) : f)); }
+  return enPunct(str.split(SEP_RE).map(seg=>{ if(!AR_RE.test(seg)) return seg; const t = seg.trim();
+    return EN[t]!==undefined ? seg.replace(t, EN[t]) : seg; }).join(''));
+}
+function trTree(root){
+  if(settings?.lang!=='en' || !root) return;
+  if(root.nodeType===3){ const v = trS(root.nodeValue); if(v!==root.nodeValue) root.nodeValue = v; return; }
+  if(root.nodeType!==1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while((n = w.nextNode())){ if(n.parentNode?.closest?.('[data-notr]')) continue; const v = trS(n.nodeValue); if(v!==n.nodeValue) n.nodeValue = v; }
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{ const v = el.getAttribute(a); if(v && AR_ANY.test(v)) el.setAttribute(a, trS(v)); }));
+}
+EN = {
+'آخر':'Last','آخر المصاريف':'Recent expenses','آخر تسجيل':'Last entry','آخر مرة':'last time','آخر مزامنة أونلاين':'Last online sync','آخر نسخة احتياطية':'Last backup','آخر نسخة من':'Last backup','آلة حاسبة':'Calculator',
+'أخرى':'Other','أرقام.':'digits.','أرقام. التطبيق هيطلبه كل ما تفتحه أو ترجعله بعد دقيقة.':'digits. The app asks for it every time you open it or come back after a minute.','أزرق':'Blue','أغلى يوم':'Most expensive day','أكتر بند زاد':'Biggest increase','أكتر بند قلّ':'Biggest decrease','أكل':'Food',
+'أكمّل في المتصفح من غير تثبيت':'Continue in the browser without installing','أنا أول واحد':"I'm the first one",'أهداف الادخار':'Savings goals','أهلاً':'Welcome','أو أكتر':'or more','أو اقرا الآراء.':'or read the feedback.','أو حاجة عجبتك':'or something you liked','أو غيّر المبلغ لو اختلف.':'or change the amount if it differs.',
+'أو من ⋯ جنب العنوان':'or from ⋯ next to the address','أو وقّف كود':'or block a code','أول شهر':'First month','أول ما يبقى عندك شهر قبل الحالي هتقدر تقارن.':"Once you have a month before the current one, you'll be able to compare.",'أي حاجة متسجلة من التاريخ ده هتتحسب على الشهر الجديد':'Anything recorded from this date counts toward the new month',
+'أيام على نهاية فترة التجربة':'days left in your trial','أيقونة':'Icon','إجمالي المبالغ الثابتة كل شهر':'Total fixed amounts per month','إجمالي المصروف':'Total spent','إجمالي النهارده':"Today's total",'إجمالي الوارد':'Total income','إدارة الأكواد والآراء':'Codes & feedback','إضافة':'Add','إضافة إلى الشاشة الرئيسية':'Add to Home Screen',
+'إلغاء':'Cancel','إلغاء القفل':'Remove lock','إلغاء دفع':'Undo payment','إلى':'To','إنترنت':'Internet','إنهاء الشهر':'End month','إنهاء الشهر وبدء شهر جديد':'End month & start a new one','إيجار':'Rent','إيصال النهارده':"Today's receipt",'إيه اللي حصل':'What happened',
+'ابدأ تاني':'Start over','ابدأ شهر جديد':'Start a new month','ابعت':'Send','ابعت رأيك':'Send feedback','ابعت كود الانضمام':'Send the join code','ابعتله كود الانضمام ويحطه في أول شاشة.':'Send them the join code and have them enter it on the first screen.','ابعته للموبايل التاني':'Send it to the other phone','ابعتها من هنا وهتوصل على طول.':'Send it from here and it arrives right away.','ابعتهولنا':'Tell us',
+'اتأكد منه وجرّب تاني.':'Check it and try again.','اتبعت':'Sent','اتبعت رأيك اللي كان مستني النت':'Your pending feedback was sent','اتحدّث التطبيق':'App updated','اتحذف المصروف':'Expense deleted','اتحذف الوارد':'Income deleted','اتحفظ':'Saved','اتحفظ الاختصار':'Shortcut saved','اتحفظ الهدف':'Goal saved','اتحفظت الجمعية':'Savings circle saved',
+'اتخصم':'Deducted','اتدفع':'Paid','اترجعت':'Restored','اتسجل':'Recorded','اتسجل المرتب':'Salary recorded','اتسجل الوارد':'Income recorded','اتشال':'Removed','اتشال دفع':'Payment removed for','اتصرف':'Spent','اتضاف البند':'Category added','اتعدّل':'Updated','اتعدّلت بداية الشهر':'Month start updated','اتعمل اختصار في الرئيسية':'Shortcut added to Home',
+'اتفعّل التطبيق':'App activated','اتفعّل القفل':'Lock enabled','اتفعّل تاني':'Re-activated','اتلغت':'Cancelled','اتلغى القفل':'Lock removed','اتمدّت':'Extended','اتنسخ':'Copied','احفظ':'Save','اختار':'Choose','اختار أول شهر':'Choose the first month','اختار اليوم ده علشان الحساب يبقى من القبض للقبض.':'choose that day so the month runs payday to payday.',
+'اختار تعمل إيه في العجز':'Choose what to do with the deficit','اختار تعمل إيه في الفاضل':'Choose what to do with the leftover','اختار رقم سري':'Choose a PIN','اختار يوم بين':'Choose a day between','اختصار':'Shortcut','اختصار جديد':'New shortcut','اختصارات التسجيل السريع':'Quick-add shortcuts','اختياري':'optional','ادخار':'Savings','استرجاع':'Restore',
+'اسم البند الجديد':'New category name','اسم البند الفرعي الجديد':'New sub-category name','اسم الجمعية':'Circle name','اسم المصدر':'Source name','اسمك إيه':"What's your name",'اسمك على الموبايل ده':'Your name on this phone','اضغط':'Tap','اضغط زرار المشاركة':'Tap the Share button','اضغط على أي بند علشان تشوف البنود الفرعية.':'Tap any category to see its sub-categories.',
+'اعمل اختصار للحاجات اللي بتتكرر زي العيش أو البنزين':'Make shortcuts for things you buy often, like bread or fuel','اعمل كود لحد جديد وابعتهوله':'Create a code for someone new and send it','اعمل نسخة احتياطية':'Make a backup','اعمله اختصار':'Make it a shortcut','افتح':'Open','افتح Safari والصقه':'Open Safari and paste it','افتح اللينك في Safari':'Open the link in Safari','اقفل التطبيق برقم سري من':'Lock the app with a PIN of',
+'اكتب أي فكرة أو مشكلة أو حاجة عجبتك':'Write any idea, problem or something you liked','اكتب اسم الاختصار':'Enter the shortcut name','اكتب اسم البند':'Enter the category name','اكتب اسم الجمعية':'Enter the circle name','اكتب اسم الهدف':'Enter the goal name','اكتب اسمك':'Enter your name','اكتب الرقم السري':'Enter your PIN','اكتب القسط':'Enter the installment','اكتب الكود زي ما وصلك':'Enter the code as you received it','اكتب المبلغ':'Enter the amount',
+'اكتب المبلغ اللي بيتخصم كل شهر':'Enter the amount paid every month','اكتب المبلغ المطلوب':'Enter the target amount','اكتب المرتب أو الدخل الشهري':'Enter your salary or monthly income','اكتب رأيك الأول':'Write your feedback first','اكتب كود الدعوة اللي وصلك مع لينك التطبيق. ده بيتعمل مرة واحدة بس.':'Enter the invite code you got with the app link. You only do this once.','اكتب مبلغ':'Enter an amount','اكتب هنا':'Write here','اكتبه تاني للتأكيد':'Enter it again to confirm','اكتبي الاسم':'Enter the name','اكتبي المبلغ':'Enter the amount','اكتبي مبلغ المرة دي.':"Enter this time's amount.",
+'الأقساط اللي اتسجلت هتفضل في المصاريف.':'Recorded installments will stay in expenses.','الأيقونة':'Icon','الإجمالي':'Total','الإعدادات':'Settings','الاسم':'Name','الاسم بس':'just your name','البند':'Category','البند الفرعي':'Sub-category','البند الفرعي (اختياري)':'Sub-category (optional)','البند ده عليه مصاريف':'This category has expenses','البنود':'Categories','البنود الفرعية':'Sub-categories',
+'البيانات على الموبايل ده بس وهتتمسح. متأكد':'The data is only on this phone and will be erased. Are you sure','التاريخ':'Date','التاريخ لازم يبقى من':'The date must be from','التالي':'Next','التاني جهّز التطبيق وبعتلي الكود.':'The other person set it up and sent me the code.','التحويش يتسجل على بند':'Savings are recorded under','التطبيق جاهز':'The app is ready',
+'التطبيق شغال على الموبايل ده بس. فعّل المزامنة علشان تشتركوا انتوا الاتنين.':'The app works on this phone only. Turn on sync to share it between you two.','التطبيق متوقف على الموبايل ده':'The app is stopped on this phone','التطبيق مقفول برقم سري.':'The app is locked with a PIN.','التقارير':'Reports','التقرير':'Report','الجمعيات':'Savings circles','الحالي':'current',
+'الحل الوحيد إنك تمسح بيانات الموقع من إعدادات Safari أو Chrome':"The only way is to clear the site's data from Safari or Chrome settings",'الخلاصة':'Summary','الرئيسية':'Home','الرقم السري مش محفوظ في أي حتة غير الموبايل ده':'The PIN is saved only on this phone','الرقم غلط':'Wrong PIN','السنة دي':'This year','الشكل':'Look','الشهر':'Month','الشهر الجاي':'Next month','الشهر الجديد هيبدأ من صفر.':'The new month will start from zero.','الشهر الجديد يبدأ من':'The new month starts on',
+'الشهر الحالي':'Current month','الشهر الحالي بدأ من':'The current month started on','الشهر الحالي لسه مخلصش':"The current month isn't over yet",'الشهر اللي فات':'Last month','الشهر خلص بعجز':'The month ended with a deficit of','الشهر ده':'This month','الشهر ده بدأ من':'This month started on','الشهور':'Months',
+'الصق إعدادات تطبيق الويب من Firebase':'Paste the web app config from Firebase','الصق كود الانضمام اللي جالك من الموبايل التاني.':'Paste the join code you got from the other phone.','الظرف خلص':'The envelope is empty','الظرف خلص وزاد عليه':'Overspent by','العربي':'العربي','الغفير':'Guard','الفاضل':'Left','الفرق':'Difference','الفرق ٪':'Difference %','الفلوس راحت فين':'Where the money went',
+'القسط الشهري':'Monthly installment','القسط يتسجل على بند':'Installment is recorded under','القفل':'Lock','الكل':'All','الكود اللي فيه apiKey':'the code that contains apiKey','الكود ده اتفعّل على موبايل تاني. لو غيّرت موبايلك أو مسحت التطبيق':'This code was activated on another phone. If you changed your phone or deleted the app',
+'الكود ده مبقاش شغال. كلّم اللي بعتلك التطبيق علشان يفعّله تاني.':'This code no longer works. Contact whoever sent you the app to re-activate it.','الكود ده متفعّل على موبايل تاني. كل كود بيشتغل على موبايل واحد':'This code is active on another phone. Each code works on one phone','الكود ده متوقف. كلّم اللي بعتلك التطبيق.':'This code is blocked. Contact whoever sent you the app.','الكود ده مش صحيح':'This code is not valid','الكود مش صحيح':'Invalid code','الكود ناقص':'The code is incomplete',
+'اللغة':'Language','اللغة · Language':'Language','اللي اتحوّش هيفضل متسجل في المصاريف.':'What you saved will stay recorded in expenses.','اللي اتسجل منه قبل كده هيفضل.':'Earlier entries will stay.','اللي فات':'previous','المبلغ':'Amount','المبلغ المطلوب':'Target amount','المبلغ بيتغير':'Amount varies','المبلغ كل شهر':'Amount per month','المبلغ مش مظبوط':'Invalid amount',
+'المبلغ والبند وخلاص. وفيه آلة حاسبة 🧮 جنب المبلغ.':"Amount and category, that's it. There's a calculator 🧮 next to the amount.",'المتبقي':'Remaining','المتصفح ده مش بيضيف التطبيق للشاشة الرئيسية. انسخ اللينك وافتحه في Safari.':"This browser can't add the app to the Home Screen. Copy the link and open it in Safari.",'المدفوع':'Paid','المرتب':'Salary','المزامنة':'Sync','المصاريف':'Expenses','المصاريف الثابتة':'Fixed expenses',
+'المصدر':'Source','المصروف':'Spent','المظهر':'Appearance','المقارنة محتاجة شهرين على الأقل.':'Comparing needs at least two months.','الملف بيفتحلك قايمة المشاركة':'The file opens the share menu','الملف ده مش نسخة من التطبيق':'This file is not a backup from the app','النسبة ٪':'Share %','النسخة فيها':'The backup has','النهارده':'Today','النوع':'Type','الهدف':'Goal','الوارد':'Income','اليوم لازم يبقى من':'The day must be from','امبارح':'Yesterday',
+'انزل لتحت في القايمة.':'Scroll down the menu.','انسخ اللينك':'Copy the link','انسخه كله تاني':'Copy all of it again','انسخه يدوي':'Copy it manually','انضمام':'Join','انضميت':'Joined','باص المدرسة':'School bus','باقي':'left','باقي يوم على القبض':'1 day to payday','باقي يومين على القبض':'2 days to payday','بتظهر في الرئيسية':'They show on Home','بتظهر في الرئيسية طول الشهر':'They show on Home all month',
+'بدأ شهر جديد من':'New month started on','بدون':'None','بدون نت':'Offline','بس':'only','بشكل جديد':'with a new look','بعتّ رسايل كتير النهارده':"You've sent a lot of messages today",'بـ':'by','بقاله':'running for','بند':'Category','بند جديد':'New category','بند فرعي':'Sub-category','بند محذوف':'Deleted category','بنزين':'Fuel','بنفسجي':'Violet',
+'بنقارن الشهرين كاملين':'Comparing both full months','بياناتك هتفضل محفوظة عند التاني. تكمّل':'Your data stays saved on the other phone. Continue','بيتأكد':'Checking','بيتزامن':'Syncing','بيتغير':'varies','بيحمّل':'Loading','بيشتغل من غير نت':'works offline','تاريخ البداية لازم يبقى بعد':'The start date must be after','تاريخ البداية ما ينفعش يبقى بعد النهارده':"The start date can't be after today",'تاريخ الدفع':'Payment date',
+'تبدأ شهر جديد':'start a new month','تبعته واتساب أو إيميل أو تحفظه في الملفات.':'Send it by WhatsApp or email, or save it to Files.','تجربة على الموبايل ده بس':'Try it on this phone only','تحت في نص الشاشة':'at the bottom of the screen','تحت كل شهر متوسط الصرف في اليوم':'Under each month is the average spent per day','تحذف الاختصار':'Delete the shortcut','تحذف البند':'Delete the category','تحذف الجمعية':'Delete the circle','تحذف المصروف الثابت ده':'Delete this fixed expense','تحذف الهدف':'Delete the goal',
+'تحويش':'Saving','تحويش لهدف':'Saving for goal','تخطّي':'Skip','تراجع':'Undo','ترجع في إنهاء الشهر اللي بدأ':'Undo ending the month that started','تسجيل سريع':'Quick add','تسجيل مصروف':'Add expense','تشغيل':'Run','تصدير':'Export','تصدير الفترة دي لـ Excel':'Export this period to Excel','تصدير المقارنة لـ Excel':'Export the comparison to Excel','تصدير حساباتي Excel':'Export my data to Excel',
+'تعديل':'Edit','تعديل الاختصار':'Edit shortcut','تعديل البند':'Edit category','تعديل الجمعية':'Edit circle','تعديل المصروف الثابت':'Edit fixed expense','تعديل الهدف':'Edit goal','تعديل بداية الشهر':'Edit month start','تعديل مصروف':'Edit expense','تعديل وارد':'Edit income','تعليم':'Education','تعمل فيه إيه':'what do you want to do with it',
+'تغيير الاسم':'Rename','تغيير الرقم':'Change PIN','تفعيل':'Activate','تفعيل القفل':'Turn on lock','تفعيل المزامنة':'Turn on sync','تقبض':'you collect','تقدر تغيّر اسمه بس':'you can only rename it','تلغي القفل':'Remove the lock','تلقائي':'Auto','تم الدفع':'Paid','تمام':'OK','تمرين':'Gym','تنبيه الميزانية':'Budget alert',
+'ثبّت':'Install','ثبّت التطبيق':'Install the app','ثبّت التطبيق الأول':'Install the app first','ج.م':'EGP','جديد':'New','جرّب':'Try','جرّب بكرة':'Try tomorrow','جرّب تاني':'Try again','جرّب كمان شوية.':'Try again in a bit.','جمعية':'Circle','جمعية الشغل':'Work circle','جمعية جديدة':'New savings circle','جهاز':'Device',
+'حاجة تانية':'Something else','حتى لو الرسالة كلها':'even if the whole message','حدّث':'Update','حذف':'Delete','حذف الاختصار':'Delete shortcut','حذف البند':'Delete category','حذف الجمعية':'Delete circle','حذف الهدف':'Delete goal','حسابات بيتك في مكان واحد':'Your household money in one place','حساباتك بتتحفظ على موبايلك بس':'Your data is saved on your phone only','حساباتك على موبايلك بس':'Your data stays on your phone',
+'حساباتك لسه محفوظة على الموبايل ومحدش شافها':'Your data is still saved on the phone and nobody has seen it','حسب البند':'By category','حسب الشخص':'By person','حسب الفرعي':'By sub-category','حط المبلغ':'set the amount','حفظ':'Save','حفظ نسخة':'Back up','حفظ وتصدير':'Save & export','حوّش':'Save','خروج':'Sign out','خروج من التطبيق على الموبايل ده':'Sign out of the app on this phone','خريطة الصرف':'Spending map',
+'خصم':'Deduct','خضار':'Vegetables','خلصت':'finished','درس':'Lesson','درس رياضة':'Math lesson','دروس':'Lessons','دفع':'Pay','دفعت':'Paid','دقيقة واحدة':'One minute','ده كل اللي محتاج تعرفه':"That's all you need to know",'دورك':'Your turn','دورك الشهر ده':'Your turn this month','دورك رقم كام':"What's your turn number",'دورك عدّى ولسه ما سجلتش إنك قبضت':"Your turn passed and you haven't recorded collecting",'دورك لازم من':'Your turn must be from',
+'دوّر بالملاحظة أو البند أو المبلغ':'Search by note, category or amount','دي أول مرة تقفل فيها شهر. لو قبضت قبل أول الشهر':"This is the first month you're closing. If you got paid before the 1st",'رأيك يهمنا':'Your feedback matters','راجع إعدادات Firebase':'Check the Firebase settings','راجع صلاحيات Firebase':'Check the Firebase permissions','رجع':'Restored','رجعنا للشهر اللي قبله':"Back to the previous month",'رجوع':'Back','رجوع في آخر إنهاء':'Undo last end',
+'رسالة مستنية النت علشان تتبعت.':'message(s) waiting for internet to send.','رصاصي':'Slate','زي الغفير والنت والكهربا':'like the guard, internet and electricity','زيادة':'over','زيتوني':'Olive','زيتي':'Teal','سجّل أي مصروف بزرار':'Record any expense with the button','سجّل الجمعية ودورك':'Record the circle and your turn','سجّل المرتب كـ':'Record your salary as','سجّل تاني':'Record again','سيبيه فاضي واكتبيه وقت الدفع.':'Leave it empty and enter it when paying.',
+'شخصي':'Personal','شغالة لحد':'Active until','شغل إضافي':'Extra work','شكراً على رأيك':'Thanks for your feedback','شهر جديد بدأ':'A new month started','شهور':'months','شيل':'Remove','شيل العلامة من اللي مش عاوزه الشهر ده':"Untick the ones you don't want this month",'صباح الخير':'Good morning','صرفت النهارده':'Spent today','طوارئ':'Emergency','طوبي':'Brick',
+'ظرف':'envelope','ظرف الشهر':'the month envelope','ظروف البنود':'Category envelopes','عجبني':'I like it','عجز':'deficit','عدد الأيام':'Days','عدد الشهور':'Number of months','عدد الشهور لازم':'Number of months must be','عدّيت الميزانية بـ':'Over budget by','عدّيت ميزانية':'Over the budget of','علشان الظرف يوريك فاضل كام':'so the envelope shows what’s left','علشان الموبايل التاني ينضم':'For the other phone to join','علشان تسجّل أول مصروف.':'to record your first expense.',
+'علشان حساباتك تتحفظ صح ويشتغل من غير نت.':'so your data is saved properly and it works offline.','على الآيفون لازم تضيف التطبيق للشاشة الرئيسية قبل ما تبدأ':'On iPhone, add the app to your Home Screen before you start','على الجهاز ده بس':'This device only','على الشاشة الرئيسية.':'on the Home Screen.','علّم على اللي بتدفعه كل شهر واكتب مبلغه. اللي مبلغه بيتغير زي الكهربا سيبه فاضي':'Tick what you pay every month and enter its amount. Leave varying ones like electricity empty',
+'عندك رأي أو مشكلة':'Have feedback or a problem','عندي كود انضمام':'I have a join code','عندي كود تاني':'I have another code','عيش':'Bread','غاز':'Gas','غامق':'Dark','غفير':'Guard','غيّر يوم البداية. المصاريف هتتنقل للشهر الصح لوحدها.':'change the start day. Expenses will move to the right month automatically.','غيّري المبلغ لو اختلف المرة دي.':'Change the amount if it differs this time.','فابعته ليه بس.':'so only send it to them.',
+'فاتح':'Light','فاضل':'left','فاضل الشهر':'Left this month','فاضل في الظرف':'Left in the envelope','فاضل فيه':'Left in it','فاضل يوم واحد على نهاية فترة التجربة':'1 day left in your trial','فاضل يومين على نهاية فترة التجربة':'2 days left in your trial','فاطلب كود خاص بيك من اللي بعتلك التطبيق.':'so ask whoever sent you the app for your own code.','فبنقارن أول':'so we compare the first',
+'فترة التجربة':'Trial period','فترة التجربة بتخلص النهارده':'Your trial ends today','فترة التجربة خلصت':'Your trial has ended','فترة التجربة خلصت أو الاشتراك اتوقف. كلّم اللي بعتلك التطبيق علشان يفعّله تاني.':'Your trial ended or access was stopped. Contact whoever sent you the app to re-activate it.','فترة مخصصة':'Custom range','فعّل المزامنة':'Turn on sync','فكرة':'Idea','فمش ممكن نرجّعه.':"so we can't recover it.",'فواتير':'Bills',
+'في الشهر ده':'in this month','في نفس المدة':'for the same period','فيه':'There are','فيه تحديث جديد':"There's a new update",'قارنه بـ':'Compare with','قبضت':'Collected','قبضت يوم':'Paid on','قسط':'Installment','قسط الشهر ده اتدفع':"This month's installment is paid",'قسط الشهر ده لسه':"This month's installment is due",'قليل':'Less','كافيه':'Café','كتير':'More','كل البنود':'All categories','كل شهر':'Every month',
+'كلّم اللي بعتلك التطبيق علشان يفكّ الربط':'Contact whoever sent you the app to unlink it','كلّم اللي بعتلك التطبيق علشان يمدّها':'Contact whoever sent you the app to extend it','كلّم اللي بعتلك التطبيق علشان يمدّها. حساباتك محفوظة في كل الأحوال.':'Contact whoever sent you the app to extend it. Your data is safe either way.','كهربا':'Electricity','كهرباء':'Electricity','كهرماني':'Amber','كود الانضمام':'Join code','كود الدعوة':'Invite code',
+'لأن الشهور مش بنفس الطول.':"because months aren't the same length.",'لازم يبقى فيه apiKey و projectId و appId':'It must contain apiKey, projectId and appId','لازم يفضل بند واحد على الأقل':'At least one category must remain','لبس':'Clothes','لحد دلوقتي الشهر بيتحسب من أول الشهر لآخره. أول ما تضغط إنهاء الشهر':'Until now the month runs from the 1st to the end. Once you tap End month',
+'لسه':'not yet','لسه ما اتدفعش':'Not paid yet','لسه ما اتسجلش حاجة':'Nothing recorded yet','لسه ما اتعملتش':'not made yet','لسه ما عملتش نسخة احتياطية':"You haven't made a backup yet",'لسه ما عملتش ولا نسخة':"you haven't made any backup",'لسه مش قادر أوصل للسيرفر':"Can't reach the server yet",'لسه مفيش مصاريف الشهر ده.':'No expenses this month yet.','لشهر':'for',
+'لـ':'to','لكل المسجل':'for everything','للاسترجاع':'for restoring','لما تقبض اضغط':'When you get paid, tap','لو المبلغ بيتغير كل شهر زي الكهربا والمياه':'If the amount changes every month, like electricity and water','لو قفلت الشهر في يوم غلط':'If you ended the month on the wrong day','لو قفلت دلوقتي':'If you close now','لو مش ظاهرة':"If it's not visible",'لو موجودة':'if present','لو نسيته':'If you forget it','لون التطبيق':'App color',
+'ما اتحفظش على السيرفر':"Wasn't saved to the server",'مبلغ':'Amount','مبلغ ثابت':'Fixed amount','مترحّل':'carried over','مترحّل من الشهر اللي قبله':'carried over from the previous month','متزامن':'Synced','متوسط اليوم':'Daily average','مثلاً':'e.g.','مثلاً مصيف أو عربية':'e.g. a vacation or a car','مثلاً يوم':'e.g. on the',
+'محتاج نت أول مرة بس علشان التطبيق يحمّل المزامنة. اتأكد إن النت شغال وجرّب تاني.':'The first time needs internet to load sync. Check your connection and try again.','محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.':'Internet is needed to activate the code the first time. Check your connection and try again.','محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.':'We need internet once to confirm the app is still active. Your data is saved as is.',
+'محوّش له قبل كده':'Already saved','مدارس':'Schools','مدة الكود خلصت':'Code expired','مدة الكود ده خلصت. كلّم اللي بعتلك التطبيق علشان يمدّها.':'This code has expired. Contact whoever sent you the app to extend it.','مرتب':'Salary','مرتب شهر أكتوبر':'October salary','مساء الخير':'Good evening','مستلزمات البيت':'Household supplies','مسح':'Clear','مسموحلك النهارده':'You can spend today',
+'مش زي الأول':"doesn't match the first",'مش قادر أوصل للمزامنة':"Can't reach sync",'مش متزامن أونلاين':'Not synced online','مش هخصم حاجة الشهر ده':"I won't deduct anything this month",'مشاركة':'Share','مشاركة.':'Share.','مشكلة':'Problem','مشكلة في المزامنة':'Sync problem','مصاريف البيت':'Household','مصاريف المدارس':'School fees','مصاريف ثابتة بـ':'fixed expenses for','مصاريف شخصية':'Personal','مصاريفك الثابتة':'Your fixed expenses','مصاريفه هترجع للشهر اللي قبله.':'Its expenses will move back to the previous month.',
+'مصروف':'Expense','مصروف البيت':'Masroof','مصروف ثابت':'Fixed expense','مصروف ثابت جديد':'New fixed expense','مصروف جديد':'New expense','مصروف على':'expenses for','مصروف. تسترجعها':'expenses. Restore it','مصيف':'Vacation','معايا كود انضمام':'I have a join code','مفيش حاجة متسجلة في الفترة دي':'Nothing recorded in this period','مفيش خصم الشهر ده':'No deduction this month','مفيش مصاريف في الشهرين دول.':'No expenses in these two months.',
+'مفيش مصاريف في الفترة دي.':'No expenses in this period.','مفيش مصاريف هنا.':'No expenses here.','مفيش نت أو السيرفر واقف':'No internet or the server is down','مفيش نت دلوقتي':'No internet right now','مفيش نت دلوقتي.':'No internet right now.','مفيش نتايج.':'No results.','مقارنة الشهور':'Compare months','ملاحظة':'Note','ملاحظة (اختياري)':'Note (optional)','ملخص البنود':'Category summary','من':'from',
+'من غير بنود فرعية':'No sub-categories','من غير تفصيل':'Unspecified','من غير مزامنة':'Without sync','منهم':'including','مواصلات':'Transport','موبايل':'Mobile','مياه':'Water','ميزانية شهرية':'Monthly budget','ميزانية شهرية (اختياري)':'Monthly budget (optional)','مين':'Who','مين استلم':'Received by','مين دفع':'Paid by','نبيتي':'Plum','نت':'Internet','نتايج البحث في كل الشهور':'Search results across all months',
+'نسخ':'Copy','نسخة':'Version','نسخة احتياطية':'Backup','نسخة احتياطية (للاسترجاع)':'Backup (for restoring)','نسيت الرقم':'Forgot the PIN','نفس عدد الأيام':'Same number of days','هبدأ لوحدي':"I'll start on my own",'هتخرج من التطبيق على الموبايل ده. لو المزامنة شغالة':"You'll sign out on this phone. If sync is on",'هتستخدموه إزاي':'How will you use it','هتقبض':"you'll collect",'هتلاقي أيقونة':"You'll find an icon",
+'هتلاقيهم في الرئيسية تخصمهم وقت ما تحب.':"You'll find them on Home to deduct whenever you like.",'هجهّز المزامنة بـ Firebase وأبعت كود للتاني.':"I'll set up sync with Firebase and send a code to the other phone.",'هدايا':'Gifts','هدف':'Goal','هدف ادخار جديد':'New savings goal','هيبقى من القبض للقبض.':'it will run payday to payday.','هيتبعت لوحده أول ما يرجع':"It'll be sent automatically when it's back",'هيتحسب وارد في أول الشهر الجديد.':'It will count as income at the start of the new month.',
+'هيتخصم أول كل شهر':'Deducted at the start of every month','هيتخصم المصاريف الثابتة دي':'These fixed expenses will be deducted','هيتخصم من':'Will come out of','هيتزامن بعدين':'will sync later','هيتسجل مصروف ادخار في آخر يوم من الشهر ده.':'A savings expense will be recorded on the last day of this month.','هيفضلوا محسوبين على البند الرئيسي. تكمّل':"They'll stay counted under the main category. Continue",'واتلغى الخصم':'and the deduction was cancelled',
+'وارد':'Income','وارد جديد':'New income','وافتحه من الأيقونة':'and open it from the icon','والتطبيق يشتغل على الموبايل على طول. المزامنة موجودة في الإعدادات لمن يحتاجها.':'and the app runs on your phone right away. Sync is in Settings if you need it.','والتطبيق يفكّرك بالقسط كل شهر ويوريك فاضل كام.':'and the app reminds you of the installment every month and shows what’s left.','والشهر الحالي لسه مخلصش.':"and the current month isn't over.",'واللي قبله يفضل في الشهر ده.':'and anything before stays in this month.',
+'والنهارده':'and today','واليوم اللي قبضت فيه. الشهر في التطبيق هيبدأ من اليوم ده.':'and the day you got paid. The month in the app will start from that day.','وبتشتغل حتى من غير نت.':'and it works even offline.','وبعدها اضغط':'then tap','وتعلّم على كل واحد وقت ما تدفعه.':'and tick each one when you pay it.','وتعلّمي على كل واحد وقت ما تدفعيه.':'and tick each one when you pay it.','وتقدر تاخدها معاك':'and you can take it with you','وتقدر تفعّلها بعدين.':'and you can turn it on later.','وتقدر تقارن كل شهر باللي قبله من التقارير.':'and you can compare each month with the one before in Reports.',
+'وحساباتك متسجلة على الموبايل ده بس.':'and your data is only on this phone.','وده هيمسح الحسابات المحفوظة على الموبايل. علشان كده اعمل نسخة احتياطية كل فترة.':"and that would erase the data on the phone. So make a backup every now and then.",'وسجّلها بلمسة.':'and record them with one tap.','وصلت':'reached','وصلت للهدف':'Goal reached','وكل ضغطة بتسجّل المصروف على طول.':'and each tap records the expense right away.','وكل ما تحوّش له يتحسب.':'and everything you save toward it is counted.','وكنت بتعمل إيه وقتها':'and what were you doing at the time',
+'ومحدش يقدر يشوفها غيرك.':'and nobody else can see it.','ومحدش يقدر يشوفها. اعمل نسخة احتياطية كل فترة من زرار ⬇ فوق.':'and nobody can see it. Make a backup every now and then from the ⬇ button at the top.','وهتكتبه وقت الدفع.':"and you'll enter it when paying.",'وهتوصل لصاحب التطبيق على طول.':"and it'll reach the app's owner right away.",'وهو يختار':'and they choose','ويلصقه. أي حد معاه الكود ده يقدر يشوف حساباتكم':'and paste it. Anyone with this code can see your data',
+'يتحط في الادخار':'Put into savings','يتحط في هدف ادخار':'Put into a savings goal','يترحّل كعجز للشهر الجديد':'Carry over as a deficit','يترحّل للشهر الجديد':'Carry over to the new month','يتساب':'Leave it','يفتح من أيقونة على الشاشة الرئيسية ويشتغل من غير نت.':'It opens from an icon on the Home Screen and works offline.','يلا نبدأ':"Let's start",'يلا نجهّزه':"Let's set it up",'يوم':'days','يوم على القبض':'days to payday','يوم من كل شهر علشان المقارنة تبقى عادلة.':'days of each month to keep the comparison fair.','يوم.':'days.',
+'٪ عن الشهر اللي قبله':'% vs. last month','عن الشهر اللي قبله':'vs. last month','عن الشهر اللي قبله في نفس المدة':'vs. last month, same period','عن الفترة اللي قبلها':'vs. the previous period','عن الشهر اللي قبله في نفس المدة':'vs. last month, same period','٪ عن الفترة اللي قبلها':'% vs. the previous period','٪ من ميزانية':'% of the budget for','فاضل في ظرف':'Left in','زيادة على':'Over by',
+'س':'Sa','ح':'Su','ن':'Mo','ث':'Tu','ر':'We','خ':'Th','ج':'Fr','ك':'k',
+'دروس خصوصية':'Private lessons','طوارئ ':'Emergency','عربية':'Car','صحة':'Health','علاج':'Medicine','هدايا ':'Gifts','أكل من برا':'Eating out','سوبر ماركت':'Supermarket','البيت':'Home','الإنترنت':'Internet','النت':'Internet','الكهرباء':'Electricity','المياه':'Water','الغاز':'Gas','إيجار الشقة':'Rent','قهوة':'Coffee',
+'مصروف · ':'expenses · ','Excel لكل المسجل':'Excel for everything','الخطوات في ملف الشرح.':'The steps are in the guide file.','. الخطوات في ملف الشرح.':'. The steps are in the guide file.','وارد':'Income','مصروف البيت · نسخة':'Masroof · version','يناير':'January',
+};
+EN_PAT.push(
+  [/^(صباح الخير|مساء الخير) يا (.+)$/, (a,n)=>`${a==='صباح الخير'?'Good morning':'Good evening'}, ${n}`],
+  [/^Excel لشهر (.+)$/, x=>`Excel for ${trS(x)}`], [/^فاضل (.+?)، تعمل فيه إيه؟$/, x=>`${trS(x)} left. What do you want to do with it?`],
+  [/^الشهر خلص بعجز (.+?)، تعمل فيه إيه؟$/, x=>`The month ended ${trS(x)} short. What do you want to do with it?`],
+  [/^ظرف (.+)$/, n=>`${trS(n)} envelope`],
+  [/^اتسجل (.+?) ([\d٠-٩,٬.]+)(.*)$/, (n,a,r)=>`Recorded ${trS(n)} ${a}${trS(r)}`],
+  [/^اتدفع (.+)$/, d=>`Paid ${trS(d)}`],
+  [/^بقاله ([\d٠-٩,٬]+) يوم$/, n=>`${n} days in`],
+  [/^باقي ([\d٠-٩,٬]+) يوم على القبض$/, n=>`${n} days to payday`],
+  [/^اتصرف ([\d٠-٩,٬]+) من ([\d٠-٩,٬]+)$/, (a,b)=>`Spent ${a} of ${b}`],
+  [/^فاضل ([\d٠-٩,٬]+) أيام على نهاية فترة التجربة$/, n=>`${n} days left in your trial`],
+  [/^من (.+)$/, d=>`From ${trS(d)}`],
+);
+
+new MutationObserver(ms=>{ if(settings?.lang!=='en') return; ms.forEach(m=>m.addedNodes.forEach(trTree)); }).observe(document.body, {childList:true, subtree:true});
+for(const f of ['alert','confirm','prompt']){ const o = window[f].bind(window); window[f] = (m,...r) => o(settings?.lang==='en' ? trS(String(m??'')) : m, ...r); }
+
 /* ============ الحالة ============ */
 let settings = load(LS_SET) || {};
 const saveSettings = () => save(LS_SET, settings);
+
+/* ============ الشكل: اللون والمظهر ============ */
+// [الاسم, لون فاتح, غامق منه, لون في الوضع الغامق, غامق منه]
+const ACCENTS = {
+  teal:['زيتي','#0F766E','#0B5A54','#2BA89C','#1B8378'], amber:['كهرماني','#C46A1B','#9E5312','#E8963F','#C47528'],
+  plum:['نبيتي','#9D3C6B','#7A2952','#D0679A','#AE4D7E'], blue:['أزرق','#2F62C9','#234CA3','#6B9BF0','#4A7DD6'],
+  olive:['زيتوني','#5E7330','#4A5B25','#9BB35E','#7B9244'], brick:['طوبي','#B5451A','#913612','#E57B4E','#C45E36'],
+  slate:['رصاصي','#3F4C5E','#2B3542','#9AA8BC','#7686A0'], violet:['بنفسجي','#6E4FC0','#553B9E','#A58BF0','#8A6FD8'],
+};
+const look = () => ({acc:'teal', theme:'auto', ...(settings.look||{})});
+const mixHex = (a,b,p) => { const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)), A=h(a), B=h(b);
+  return '#'+A.map((v,i)=>Math.round(v*p+B[i]*(1-p)).toString(16).padStart(2,'0')).join(''); };
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const L = look(), A = ACCENTS[L.acc] || ACCENTS.teal, dark = L.theme==='dark' || (L.theme==='auto' && darkMQ.matches);
+  const root = document.documentElement, st = root.style;
+  root.dataset.mode = dark ? 'dark' : 'light';
+  const a = dark ? A[3] : A[1], a2 = dark ? A[4] : A[2];
+  st.setProperty('--accent', a); st.setProperty('--accent2', a2);
+  st.setProperty('--accent-soft', dark ? mixHex(a,'#1E1D1B',.24) : mixHex(a,'#FFFDF8',.14));
+  st.setProperty('--accent-shadow', a+'55');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#121212' : '#F6F2EA');
+  const en = settings.lang==='en'; root.lang = en ? 'en' : 'ar'; root.dir = en ? 'ltr' : 'rtl';
+}
+try { darkMQ.addEventListener('change', ()=>{ applyTheme(); }); } catch {}
+applyTheme();
 const S = {
   cats:[], exps:[], rems:[], shortcuts:[], gameyas:[], goals:[], periods:[], view:'home', locked: !!(settings.pin), pin:null, pid:null, cmp:{a:'',b:'',fair:true,open:{}}, ready:false, err:'', pend:{},
   list:{cat:'', q:''},
@@ -291,6 +590,10 @@ let sheet = null; // {type, draft}
 const cat = id => S.cats.find(c=>c.id===id);
 const catName = id => cat(id)?.name || 'بند محذوف';
 const catColor = id => cat(id)?.color || '#94A3B8';
+const DEF_ICON = {bills:'bolt', home:'home', edu:'book', personal:'sparkle', emergency:'umbrella', saving:'coins'};
+const catIcon = id => { const c = cat(id); return c?.icon || guessIcon(c?.name) || DEF_ICON[id] || 'tag'; };
+const expIcon = e => isIn(e) ? 'down' : (guessIcon(subName(e.catId,e.subId)) || catIcon(e.catId));
+const tileH = (k, st='') => `<span class="tile"${st?` style="${st}"`:''}>${ico(k)}</span>`;
 const subName = (cid,sid) => sid ? (cat(cid)?.subs.find(s=>s.id===sid)?.name || '') : '';
 const label = e => isIn(e) ? (e.src||'وارد') : (subName(e.catId,e.subId) || catName(e.catId));
 const isIn = e => e.type==='in';
@@ -299,7 +602,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -451,7 +754,7 @@ const addDays = (d,k) => { const [y,m,dd]=d.split('-').map(Number); return ds(ne
 const dayCount = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;
 const lastDay = ym => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m,0)); };
 const minD = (a,b) => a<b?a:b;
-const fmtDay = (d,yr) => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString('ar-EG',yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'long'}); };
+const fmtDay = (d,yr) => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString(LOC(),yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'long'}); };
 function allPeriods(){
   const t = today(), custom = [...S.periods].sort((a,b)=>a.start.localeCompare(b.start)), first = custom[0]?.start;
   const earliest = S.exps.reduce((m,e)=>e.date<m?e.date:m, first||t);
@@ -517,7 +820,7 @@ function fixedCard(p){
       : (+r.amount>0 ? `<span class="s">لسه ما اتدفعش</span>` : `<span class="s ${late?'late':''}">${r.lastAmount?'المبلغ بيتغير · آخر مرة '+num(r.lastAmount):'المبلغ بيتغير'}</span>`);
     return `<div class="fxi ${paid?'paid':''}">
       <button class="chk ${paid?'on':''}" data-act="${paid?'fxunpay':'fxpay'}" data-id="${r.id}" aria-label="${paid?'إلغاء دفع':'دفع'} ${esc(r.name)}">${paid?'✓':''}</button>
-      <button class="grow" data-act="${paid?'fxedit':'fxpay'}" data-id="${r.id}"><div class="t">${esc(r.name)}</div>${sub}</button>
+      ${tileH(guessIcon(r.name)||guessIcon(subName(r.catId,r.subId))||catIcon(r.catId))}<button class="grow" data-act="${paid?'fxedit':'fxpay'}" data-id="${r.id}"><div class="t">${esc(r.name)}</div>${sub}</button>
       <span class="amt">${amt?money(amt):'—'}</span></div>`;
   }).join('');
   const all = paidT+leftT;
@@ -589,7 +892,7 @@ async function start(){
   S.err=''; S.ready=false;
   try { navigator.storage?.persist?.().catch(()=>{}); } catch {}
   if(settings.appVer!==APP_VERSION){ const upgraded = !!settings.userName && settings.mode; settings.appVer=APP_VERSION; saveSettings();
-    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ ولوجو جديد', null, null, 3000), 900); }
+    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ بشكل جديد', null, null, 3000), 900); }
   if(!settings.userName || !settings.mode){ render(); return; }
   Store = settings.mode==='cloud' ? Cloud : Local;
   try { await Store.init(); }
@@ -620,12 +923,13 @@ function render(){
   if(S.locked && settings.pin){ if(!S.pin||S.pin.mode!=='unlock') S.pin={mode:'unlock',val:''}; app.innerHTML = vLock(); sheet=null; $('#sheet').innerHTML=''; return; }
   if(!S.ready){ app.innerHTML = '<div class="wrap setup"><p class="muted">بيحمّل…</p></div>'; return; }
   const views = {home:vHome, list:vList, rep:vReports, set:vSettings};
-  const tab = (k,t) => `<button class="${S.view===k?'on':''}" data-act="go" data-v="${k}">${ICON[k]}${t}</button>`;
+  const tab = (k,t,g) => `<button class="${S.view===k?'on':''}" data-act="go" data-v="${k}">${ico(g)}${t}</button>`;
+  const TT = {home:'مصروف البيت', list:'المصاريف', rep:'التقارير', set:'الإعدادات'};
+  const hr = new Date().getHours(), hi = hr<12 ? 'صباح الخير' : 'مساء الخير';
   app.innerHTML = `
-    <header class="top"><div class="wrap"><div class="brand">مصروف البيت</div><div class="row" style="gap:8px">${statusPill()}<button class="hbtn" data-act="exportmenu" aria-label="حفظ وتصدير"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button></div></div></header>
+    <header class="top"><div class="wrap hdr"><div class="grow">${S.view==='home'?`<div class="hello">${hi}${settings.userName?' يا '+esc(settings.userName):''}</div>`:''}<div class="ttl">${TT[S.view]}</div></div><div class="row" style="gap:8px">${settings.mode==='cloud'?statusPill():''}<button class="hbtn" data-act="exportmenu" aria-label="حفظ وتصدير"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button></div></div></header>
     <main class="wrap">${views[S.view]()}</main>
-    <button class="fab" data-act="add" aria-label="تسجيل مصروف">+</button>
-    <nav class="tabs"><div class="wrap">${tab('home','الرئيسية')}${tab('list','المصاريف')}${tab('rep','التقارير')}${tab('set','الإعدادات')}</div></nav>`;
+    <nav class="dock"><div class="in">${tab('home','الرئيسية','home')}${tab('list','المصاريف','list')}<button class="plus" data-act="add" aria-label="تسجيل مصروف">${ico('plus')}</button>${tab('rep','التقارير','chart')}${tab('set','الإعدادات','gear')}</div></nav>`;
   if(!sheet) renderSheet(); // الشيت المفتوح ما يتعادش رسمه علشان ما يضيعش اللي بتكتبه لو وصلت مزامنة
   maybeFixedPrompt(); maybeOnboard();
 }
@@ -671,60 +975,84 @@ function infoLines(){
     l2 = `مش متزامن أونلاين · آخر نسخة احتياطية: <b class="${old?'up':''}">${settings.lastBackup?when(settings.lastBackup):'لسه ما اتعملتش'}</b>`; }
   return `<div class="info"><span>${l1}</span><span>${l2}</span></div>`;
 }
+const nextPay = p => { if(p.cal) return addDays(lastDay(p.start.slice(0,7)),1);
+  const [y,m,d] = p.start.split('-').map(Number), ld = new Date(y,m+1,0).getDate(); return ds(new Date(y,m,Math.min(d,ld))); };
+const ringSVG = (p, txt) => { const C = 2*Math.PI*20, v = Math.max(0,Math.min(1,p));
+  return `<svg class="ring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="var(--accent-soft)" stroke-width="5"/><circle cx="25" cy="25" r="20" fill="none" stroke="${p>1?'var(--danger)':'var(--accent)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 25 25)"/><text x="25" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${txt}</text></svg>`; };
+const FLAP = '<svg class="flap" viewBox="0 0 100 64" preserveAspectRatio="none"><path d="M0 0 L50 46 L100 0" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
 function vHome(){
   const P = allPeriods(), pi = pIndex(P), p = P[pi], isCur = pi===P.length-1, pp = P[pi-1];
   const ex = outs().filter(e=>inP(e,p));
   const inc = sum(ins().filter(e=>inP(e,p))) + p.carry;
-  const total = sum(ex);
+  const total = sum(ex), left = inc-total;
   let diff = null, same = false;
   if(pp){ let pt;
     if(p.open){ same = true; pt = sum(outs().filter(e=>e.date>=pp.start && e.date<=minD(addDays(pp.start,pDays(p)-1), pp.to))); }
     else pt = sum(outs().filter(e=>inP(e,pp)));
     if(pt) diff = Math.round((total-pt)/pt*100); }
   const byP = {}; ex.forEach(e=>byP[e.by||'—']=(byP[e.by||'—']||0)+(+e.amount));
-  const budgetTotal = S.cats.reduce((t,c)=>t+(+c.budget||0),0);
-  const budgetSpent = sum(ex.filter(e=>+cat(e.catId)?.budget>0));
+  const en = settings.lang==='en', prevA = en?'‹':'›', nextA = en?'›':'‹';
+  const np = isCur ? nextPay(p) : null, toPay = np ? dayCount(today(), np)-1 : 0;
 
-  let h = expiryBanner() + backupBanner() + infoLines() + monthBar();
-  if(inc || p.carry) h += `<div class="card"><div class="row between"><div><h3 style="margin:0 0 2px">الوارد</h3><div class="amt down" style="font-size:20px">${money(inc)}</div></div>
-    <div style="text-align:left"><h3 style="margin:0 0 2px">الفاضل</h3><div class="amt ${inc-total<0?'up':''}" style="font-size:20px">${money(inc-total)}</div></div></div>
-    ${p.carry?`<div class="small muted" style="margin-top:6px">منهم ${money(p.carry)} ${p.carry<0?'عجز ':''}مترحّل من الشهر اللي قبله</div>`:''}</div>`;
-  h += `<div class="card"><div class="row between"><h3 style="margin:0">اتصرف ${isCur?'الشهر ده':'في الشهر ده'}</h3>${isCur?'<button class="mini ghost" data-act="endP">إنهاء الشهر</button>':''}</div><div class="big" style="margin-top:6px">${money(total)}</div>
-    ${budgetTotal?`<div class="small muted">البنود اللي ليها ميزانية: ${money(budgetSpent)} من ${money(budgetTotal)}</div>`:''}
-    ${diff!==null?`<div class="small ${diff>0?'up':'down'}">${diff>0?'↑':'↓'} ${num(Math.abs(diff))}٪ عن الشهر اللي قبله${same?' في نفس المدة':''}</div>`:''}
-    ${Object.keys(byP).length>1?`<div class="small muted" style="margin-top:6px">${Object.entries(byP).map(([p,v])=>`${esc(p)}: ${money(v)}`).join(' · ')}</div>`:''}
-  </div>`;
+  let h = expiryBanner() + backupBanner();
+  // ظرف الشهر
+  const nb = 20, full = inc>0 ? Math.max(0, Math.min(nb, Math.round(left/inc*nb))) : 0;
+  h += `<div class="env ${inc>0&&left<0?'neg':''}">${FLAP}
+    <div class="nav"><button data-act="mprev" aria-label="الشهر اللي فات" ${pi===0?'disabled':''}>${prevA}</button>
+      <span class="tagp">${periodLabel(p)}${p.open?` · بقاله ${num(pDays(p))} يوم`:''}</span>
+      <button data-act="mnext" aria-label="الشهر الجاي" ${isCur?'disabled':''}>${nextA}</button></div>
+    <span class="seal">${ico('envelopes')}</span>
+    ${inc>0 ? `<div class="lbl">${left<0?'الظرف خلص وزاد عليه':'فاضل في الظرف'}</div><div class="bigm">${num(Math.abs(left))} <small>ج.م</small></div>
+      <div class="notes">${Array.from({length:nb},(_,i)=>`<i class="${i<nb-full?'u':''}"></i>`).join('')}</div>
+      <div class="sub"><span>اتصرف ${num(total)} من ${num(inc)}</span>${isCur&&toPay>0?`<span>${toPay===1?'باقي يوم على القبض':toPay===2?'باقي يومين على القبض':`باقي ${num(toPay)} يوم على القبض`}</span>`:''}</div>`
+    : `<div class="lbl">اتصرف ${isCur?'الشهر ده':'في الشهر ده'}</div><div class="bigm">${num(total)} <small>ج.م</small></div>
+      ${isCur?'<div class="sub" style="justify-content:center"><span>سجّل المرتب كـ«وارد» علشان الظرف يوريك فاضل كام</span></div>':''}`}
+    <div class="ech">${diff!==null?`<span>${diff>0?'↑':'↓'} ${num(Math.abs(diff))}٪ عن الشهر اللي قبله${same?' في نفس المدة':''}</span>`:''}
+      ${p.carry?`<span>منهم ${num(p.carry)} ${p.carry<0?'عجز ':''}مترحّل</span>`:''}
+      ${Object.keys(byP).length>1?`<span>${Object.entries(byP).map(([k,v])=>`${esc(k)}: ${num(v)}`).join(' · ')}</span>`:''}
+      ${isCur?'<button data-act="endP">إنهاء الشهر</button>':''}</div></div>`;
 
-  if(isCur) h += installCard() + budgetAlerts(ex) + quickCard();
-  if(isCur){
-    h += fixedCard(p);
+  // مسموحلك النهارده
+  if(isCur && inc>0 && toPay>0){
+    const tdy = sum(ex.filter(e=>e.date===today())), pool = left + tdy, allow = pool>0 ? pool/toPay : 0;
+    h += `<div class="card allow">${ringSVG(allow?tdy/allow:1, allow?num(Math.min(999,tdy/allow*100))+'٪':'!')}
+      <div class="g"><div class="t">مسموحلك النهارده</div><b>${allow?money(allow):'الظرف خلص'}</b></div>
+      <div class="small muted" style="text-align:end">صرفت النهارده<br><b style="color:${allow&&tdy>allow?'var(--danger)':'var(--ink)'};font-size:16px">${num(tdy)}</b></div></div>`;
   }
 
-  if(isCur) h += gameyaCard() + goalsCard();
-  h += `<div class="card"><div class="row between"><h3 style="margin:0 0 6px">حسب البند</h3><button class="link" data-act="newcat">+ بند جديد</button></div>${S.cats.map(c=>{
-    const v = sum(ex.filter(e=>e.catId===c.id));
-    const b = +c.budget||0, pct = b ? Math.min(100, v/b*100) : (total ? v/total*100 : 0);
-    const over = b && v>b;
-    return `<button class="catrow" data-act="opencat" data-id="${c.id}">
-      <div class="row between"><div class="row"><span class="dot" style="background:${c.color}"></span><span>${esc(c.name)}</span></div>
-      <span class="amt">${b&&v/b>=.8?`<span class="tag ${over?'late':'soon'}" style="margin-inline-end:6px">${num(v/b*100)}٪</span>`:''}${money(v)}${b?`<span class="small muted"> / ${num(b)}</span>`:''}</span></div>
-      <div class="bar"><i style="width:${pct}%;background:${over?'var(--danger)':c.color}"></i></div></button>`;
+  if(isCur) h += installCard() + budgetAlerts(ex) + quickCard() + fixedCard(p);
+
+  // ظروف البنود
+  h += `<div class="sec"><b>ظروف البنود</b><button class="link" data-act="newcat">+ بند جديد</button></div><div class="envs">${S.cats.map(c=>{
+    const v = sum(ex.filter(e=>e.catId===c.id)), b = +c.budget||0;
+    let r, w, low = false;
+    if(b){ const rem = b-v; low = v/b>=.8; w = Math.max(0, rem/b*100);
+      r = rem>=0 ? `${num(rem)} <small>فاضل</small>` : `${num(-rem)} <small>زيادة</small>`; }
+    else { w = total ? v/total*100 : 0; r = `${num(v)} <small>اتصرف</small>`; }
+    return `<button class="me ${low?'low':''}" data-act="opencat" data-id="${c.id}"><div class="h">${ico(catIcon(c.id))}<span style="overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</span></div>
+      <div class="r">${r}</div><div class="bar"><i style="width:${w}%"></i></div></button>`;
   }).join('')}</div>`;
 
-  const allM = S.exps.filter(e=>inP(e,p)), recent = [...allM].sort(byDate).slice(0,5);
-  h += `<div class="card"><div class="row between"><h3 style="margin:0">آخر المصاريف</h3>${allM.length>5?'<button class="link" data-act="go" data-v="list">الكل</button>':''}</div>
-    ${recent.length ? `<div style="margin-top:6px">${recent.map(itemHTML).join('')}</div>` : '<div class="empty">لسه مفيش مصاريف الشهر ده.<br>اضغط + علشان تسجّل أول مصروف.</div>'}</div>`;
-  h += `<button class="link" data-act="fbopen" style="display:block;margin:10px auto 4px">عندك رأي أو مشكلة؟ ابعتهولنا</button>`;
+  if(isCur) h += gameyaCard() + goalsCard();
+
+  // إيصال النهارده / آخر المصاريف
+  const allM = S.exps.filter(e=>inP(e,p)), tdyL = isCur ? allM.filter(e=>e.date===today()).sort(byDate) : [];
+  const recent = tdyL.length ? tdyL : [...allM].sort(byDate).slice(0,5);
+  h += `<div class="sec"><b>${tdyL.length?'إيصال النهارده':'آخر المصاريف'}</b>${allM.length?'<button class="link" data-act="go" data-v="list">الكل ›</button>':''}</div>`;
+  h += recent.length ? `<div class="rcpt">${recent.map(itemHTML).join('')}${tdyL.length?`<div class="tot"><span>إجمالي النهارده</span><span>${money(sum(tdyL.filter(e=>!isIn(e))))}</span></div>`:''}</div>`
+    : `<div class="card empty">لسه مفيش مصاريف الشهر ده.<br>اضغط + علشان تسجّل أول مصروف.</div>`;
+  h += infoLines();
+  h += `<button class="link" data-act="fbopen" style="display:block;margin:14px auto 4px">عندك رأي أو مشكلة؟ ابعتهولنا</button>`;
   return h;
 }
 const byDate = (a,b) => b.date.localeCompare(a.date) || (b.createdAt||0)-(a.createdAt||0);
 function itemHTML(e){
-  if(isIn(e)) return `<button class="item" data-act="edit" data-id="${e.id}"><span class="dot" style="background:var(--accent);outline:2px solid var(--accent-soft)"></span>
+  if(isIn(e)) return `<button class="item" data-act="edit" data-id="${e.id}">${tileH('down')}
     <span class="grow"><div class="t">${esc(label(e))}</div><div class="s">${['وارد',e.note,people().length>1?e.by:''].filter(Boolean).map(esc).join(' · ')}</div></span>
     <span class="amt down">+${money(e.amount)}</span></button>`;
   const sub = subName(e.catId,e.subId);
   const meta = [sub?catName(e.catId):'', e.note, people().length>1?e.by:''].filter(Boolean).map(esc).join(' · ');
-  return `<button class="item" data-act="edit" data-id="${e.id}"><span class="dot" style="background:${catColor(e.catId)}"></span>
+  return `<button class="item" data-act="edit" data-id="${e.id}">${tileH(expIcon(e))}
     <span class="grow"><div class="t">${esc(label(e))}</div>${meta?`<div class="s">${meta}</div>`:''}</span>
     <span class="amt">${money(e.amount)}</span></button>`;
 }
@@ -781,8 +1109,8 @@ function quickCard(){
   if(!S.shortcuts.length) return `<div class="card"><div class="row between"><div><h3 style="margin:0">تسجيل سريع</h3>
     <div class="small muted">اعمل اختصار للحاجات اللي بتتكرر زي العيش أو البنزين، وسجّلها بلمسة.</div></div>
     <button class="mini ghost" data-act="newsc">+ اختصار</button></div></div>`;
-  return `<div class="card"><h3>تسجيل سريع</h3><div class="quick">${S.shortcuts.map(q=>`<button class="qchip" data-act="quick" data-id="${q.id}">${esc(q.name)} <span>${num(q.amount)}</span></button>`).join('')}
-    <button class="chip add" data-act="newsc">+</button></div></div>`;
+  return `<div class="sec"><b>تسجيل سريع</b></div><div class="qtiles">${S.shortcuts.map(q=>`<button class="qt" data-act="quick" data-id="${q.id}">${tileH(guessIcon(q.name)||guessIcon(subName(q.catId,q.subId))||catIcon(q.catId))}${esc(q.name)}<span>${num(q.amount)}</span></button>`).join('')}
+    <button class="qt add" data-act="newsc">${tileH('plus')}اختصار</button></div>`;
 }
 function quickAdd(q){
   const e={id:uid(),type:'out',amount:+q.amount,catId:q.catId,subId:q.subId||'',date:today(),note:q.name,by:settings.userName,remId:'',gameyaId:'',goalId:'',createdAt:Date.now()};
@@ -902,15 +1230,17 @@ function vReports(){
   const groups = {};
   ex.forEach(e=>{
     let k,name,color;
-    if(by==='cat'){ k=e.catId; name=catName(e.catId); color=catColor(e.catId); }
-    else if(by==='sub'){ k=e.catId+'|'+(e.subId||''); name=(R.cat?'':catName(e.catId)+' › ')+(subName(e.catId,e.subId)||'من غير تفصيل'); color=catColor(e.catId); }
-    else { k=e.by||'—'; name=e.by||'—'; color='var(--accent)'; }
-    (groups[k]=groups[k]||{name,color,v:0,n:0}); groups[k].v+=+e.amount; groups[k].n++;
+    let ic;
+    if(by==='cat'){ k=e.catId; name=catName(e.catId); ic=catIcon(e.catId); }
+    else if(by==='sub'){ k=e.catId+'|'+(e.subId||''); name=(R.cat?'':catName(e.catId)+' › ')+(subName(e.catId,e.subId)||'من غير تفصيل'); ic=expIcon(e); }
+    else { k=e.by||'—'; name=e.by||'—'; ic='sparkle'; }
+    (groups[k]=groups[k]||{name,ic,v:0,n:0}); groups[k].v+=+e.amount; groups[k].n++;
   });
   const rows = Object.values(groups).sort((a,b)=>b.v-a.v);
+  const TONES = [100,78,60,45,33,24,17,12]; rows.forEach((g,i)=>g.color=`color-mix(in srgb,var(--accent) ${TONES[Math.min(i,TONES.length-1)]}%,var(--card))`);
   const P = (k,t) => `<button class="chip ${R.preset===k?'on':''}" data-act="rpre" data-v="${k}">${t}</button>`;
   const B = (k,t) => `<button class="${by===k?'on':''}" data-act="rby" data-v="${k}">${t}</button>`;
-  const fmtD = d => { const [yy,mm,dd]=d.split('-').map(Number); return new Date(yy,mm-1,dd).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'}); };
+  const fmtD = d => { const [yy,mm,dd]=d.split('-').map(Number); return new Date(yy,mm-1,dd).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}); };
 
   let h = repTabs() + `<div class="chips" style="margin-top:10px">${P('month','الشهر ده')}${P('last','الشهر اللي فات')}${P('3m','آخر ٣ شهور')}${P('year','السنة دي')}${P('custom','فترة مخصصة')}</div>`;
   if(R.preset==='custom') h += `<div class="row"><div class="grow"><label class="f">من</label><input type="date" class="inp" data-rf="from" value="${cur[0]}"></div>
@@ -924,6 +1254,19 @@ function vReports(){
     ${!R.cat && rinc ? `<div class="small" style="margin-top:4px">الوارد <b class="down">${money(rinc)}</b> · الفاضل <b class="${rinc-total<0?'up':''}">${money(rinc-total)}</b></div>`:''}
     ${diff!==null?`<div class="small ${diff>0?'up':'down'}">${diff>0?'↑':'↓'} ${num(Math.abs(diff))}٪ عن الفترة اللي قبلها (${money(ptotal)})</div>`:''}</div>`;
 
+  // خريطة الصرف
+  { let end = cur[1]; if(end>today()){ const np = addDays(nextPay(curP()),-1); end = minD(end, np>=today()?np:today()); }
+    const days = dayCount(cur[0], end);
+    if(days<=45 && ex.length){
+      const per = {}; ex.forEach(e=>per[e.date]=(per[e.date]||0)+(+e.amount));
+      const mx = Math.max(1,...Object.values(per)), top = Object.entries(per).sort((a,b)=>b[1]-a[1])[0];
+      const [y0,m0,d0] = cur[0].split('-').map(Number), off = (new Date(y0,m0-1,d0).getDay()+1)%7, td = today();
+      let cells = ['س','ح','ن','ث','ر','خ','ج'].map(w=>`<i class="w">${w}</i>`).join('') + '<i class="e"></i>'.repeat(off);
+      for(let k=0;k<days;k++){ const d = addDays(cur[0],k), v = per[d]||0, pc = v ? Math.round(18+v/mx*82) : 0, dn = num(+d.slice(8));
+        cells += d>td ? `<i class="f">${dn}</i>` : `<i class="${d===td?'t':''}" ${v?`style="background:color-mix(in srgb,var(--accent) ${pc}%,var(--card));${pc>55?'color:#fff':''}"`:''} title="${num(v)}">${dn}</i>`; }
+      h += `<div class="card"><div class="row between"><h3 class="t2" style="margin:0;color:var(--ink);font-size:17px">خريطة الصرف</h3><span class="small muted">أغلى يوم: ${fmtDay(top[0])} (${num(top[1])})</span></div>
+        <div class="cal">${cells}</div><div class="calk">قليل ${[22,45,70,100].map(q=>`<i style="background:color-mix(in srgb,var(--accent) ${q}%,var(--card))"></i>`).join('')} كتير</div></div>`;
+    } }
   // اتجاه شهري
   const months = allPeriods().filter(q=>q.start<=cur[1] && q.to>=cur[0]);
   if(months.length>1 && months.length<=24){
@@ -931,9 +1274,9 @@ function vReports(){
     h += `<div class="card"><h3>كل شهر</h3><div class="hbar">${months.map((q,i)=>`<div><span>${vals[i]?num(vals[i]/1000)+'ك':''}</span><i style="height:${Math.max(2,vals[i]/mx*85)}%"></i><span>${periodShort(q)}</span></div>`).join('')}</div></div>`;
   }
 
-  h += `<div class="card"><h3>التفاصيل</h3>${rows.length ? rows.map(g=>`
+  h += `<div class="card"><h3 class="t2" style="color:var(--ink);font-size:17px">الفلوس راحت فين</h3>${rows.length ? `<div class="stack">${rows.map(g=>`<i style="flex:${g.v};background:${g.color}"></i>`).join('')}</div>` + rows.map(g=>`
     <div style="padding:10px 0;border-top:1px solid var(--line)">
-      <div class="row between"><div class="row grow"><span class="dot" style="background:${g.color}"></span><span class="grow">${esc(g.name)}</span></div>
+      <div class="row between"><div class="row grow">${tileH(g.ic,'width:32px;height:32px;border-radius:10px')}<span class="grow">${esc(g.name)}</span></div>
       <span class="amt">${money(g.v)}</span></div>
       <div class="row between small muted"><span>${num(g.n)} مصروف</span><span>${num(total?g.v/total*100:0)}٪</span></div>
       <div class="bar" style="margin-top:4px"><i style="width:${total?g.v/total*100:0}%;background:${g.color}"></i></div></div>`).join('')
@@ -995,7 +1338,7 @@ function vCompare(){
     ${downs[0]?`<div class="small" style="padding:2px 0">أكتر بند قلّ: <b>${esc(downs[0].name)}</b> <span class="down">↓ ${money(downs[0].b-downs[0].a)}</span></div>`:''}</div>`;
   h += `<div class="card"><h3>حسب البند</h3>${rows.length?`<table class="cmpt"><tr><th></th><th>${esc(la)}</th><th>${esc(lb)}</th><th>الفرق</th></tr>
     ${rows.map(r=>{ const open = S.cmp.open[r.id];
-      return `<tr class="cr" data-act="cmprow" data-id="${r.id}"><td><span class="dot" style="background:${r.color};display:inline-block;margin-inline-end:6px"></span>${esc(r.name)} <span class="small muted">${r.subs.length>1||r.subs[0]?.name!=='من غير تفصيل'?(open?'▴':'▾'):''}</span></td>
+      return `<tr class="cr" data-act="cmprow" data-id="${r.id}"><td><span style="display:inline-flex;vertical-align:-3px;color:var(--accent);width:17px;height:17px;margin-inline-end:6px">${ico(catIcon(r.id))}</span>${esc(r.name)} <span class="small muted">${r.subs.length>1||r.subs[0]?.name!=='من غير تفصيل'?(open?'▴':'▾'):''}</span></td>
         <td>${num(r.a)}</td><td>${num(r.b)}</td><td>${dif(r.a,r.b)}</td></tr>` +
         (open ? r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td><td>${num(x.a)}</td><td>${num(x.b)}</td><td>${dif(x.a,x.b)}</td></tr>`).join('') : '');
     }).join('')}</table><p class="small muted" style="margin:8px 0 0">اضغط على أي بند علشان تشوف البنود الفرعية.</p>`:'<div class="empty">مفيش مصاريف في الشهرين دول.</div>'}</div>`;
@@ -1027,10 +1370,16 @@ function exportCompare(){
 function vSettings(){
   let h = lic()?.owner ? `<div class="card" style="border:1px solid var(--accent-soft)"><div class="row between" style="gap:12px"><div class="grow"><h3 style="margin:0 0 2px">إدارة الأكواد والآراء</h3>
     <div class="small muted">اعمل كود لحد جديد وابعتهوله، أو وقّف كود، أو اقرا الآراء.</div></div><button class="mini" data-act="openadmin">افتح</button></div></div>` : '';
+  { const L = look(), envSw = c => `<svg viewBox="0 0 44 34"><rect x="1" y="1" width="42" height="32" rx="6" fill="${c}"/><path d="M2 3 L22 19 L42 3" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/></svg>`;
+    const dk = document.documentElement.dataset.mode==='dark';
+    const seg = (act,cur,opts) => `<div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="${act}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    h += `<div class="card"><h3>لون التطبيق</h3><div class="swe">${Object.entries(ACCENTS).map(([k,A])=>`<button class="${L.acc===k?'on':''}" data-act="lookacc" data-v="${k}">${envSw(dk?A[3]:A[1])}${A[0]}</button>`).join('')}</div>
+      <h3 style="margin-top:16px">المظهر</h3>${seg('looktheme',L.theme,[['light','فاتح'],['dark','غامق'],['auto','تلقائي']])}
+      <h3 style="margin-top:16px">اللغة · Language</h3>${seg('setlang',settings.lang==='en'?'en':'ar',[['ar','العربي'],['en','English']])}</div>`; }
   if(lic()?.exp && !lic()?.owner) h += `<div class="card"><h3>فترة التجربة</h3><p class="small" style="margin:0">شغالة لحد <b>${fmtDay(new Date(lic().exp).toISOString().slice(0,10), true)}</b> · فاضل ${num(Math.max(0,daysLeft(lic())))} يوم</p></div>`;
   h += `<div class="card"><h3>اسمك على الموبايل ده</h3><input class="inp" data-sf="userName" value="${esc(settings.userName)}"></div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">البنود</h3><button class="link" data-act="newcat">+ بند جديد</button></div>
-    ${S.cats.map(c=>`<button class="item" data-act="editcat" data-id="${c.id}"><span class="dot" style="background:${c.color}"></span>
+    ${S.cats.map(c=>`<button class="item" data-act="editcat" data-id="${c.id}">${tileH(catIcon(c.id))}
       <span class="grow"><div class="t">${esc(c.name)}</div><div class="s">${c.subs.length?c.subs.map(s=>esc(s.name)).join('، '):'من غير بنود فرعية'}</div></span>
       ${c.budget?`<span class="small muted">${money(c.budget)}</span>`:''}</button>`).join('')}</div>`;
   { const cp = curP(), lc = [...S.periods].sort((x,y)=>y.start.localeCompare(x.start))[0];
@@ -1042,20 +1391,20 @@ function vSettings(){
     ? `<p class="small muted" style="margin-top:0">التطبيق مقفول برقم سري.</p><div class="row"><button class="btn ghost" style="margin:0" data-act="pinset">تغيير الرقم</button><button class="btn danger" style="margin:0" data-act="pinoff">إلغاء القفل</button></div>`
     : `<p class="small muted" style="margin-top:0">اقفل التطبيق برقم سري من ٤ أرقام.</p><button class="btn" style="margin:0" data-act="pinset">تفعيل القفل</button>`}</div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">اختصارات التسجيل السريع</h3><button class="link" data-act="newsc">+ اختصار</button></div>
-    ${S.shortcuts.length ? S.shortcuts.map(q=>`<button class="item" data-act="editsc" data-id="${q.id}"><span class="dot" style="background:${catColor(q.catId)}"></span>
+    ${S.shortcuts.length ? S.shortcuts.map(q=>`<button class="item" data-act="editsc" data-id="${q.id}">${tileH(guessIcon(q.name)||guessIcon(subName(q.catId,q.subId))||catIcon(q.catId))}
       <span class="grow"><div class="t">${esc(q.name)}</div><div class="s">${esc(subName(q.catId,q.subId)||catName(q.catId))}</div></span><span class="amt">${money(q.amount)}</span></button>`).join('')
     : '<p class="small muted" style="margin:8px 0 0">بتظهر في الرئيسية، وكل ضغطة بتسجّل المصروف على طول.</p>'}</div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">الجمعيات</h3><button class="link" data-act="newg">+ جمعية</button></div>
-    ${S.gameyas.length ? S.gameyas.map(g=>{ const I=gInfo(g); return `<button class="item" data-act="editg" data-id="${g.id}"><span class="dot" style="background:var(--accent)"></span>
+    ${S.gameyas.length ? S.gameyas.map(g=>{ const I=gInfo(g); return `<button class="item" data-act="editg" data-id="${g.id}">${tileH('coins')}
       <span class="grow"><div class="t">${esc(g.name)}</div><div class="s">قسط ${money(g.monthly)} · ${num(g.count)} شهور · دورك ${monthName(I.turnM)}${I.done?' · خلصت ✓':''}</div></span></button>`; }).join('')
     : '<p class="small muted" style="margin:8px 0 0">سجّل الجمعية ودورك، والتطبيق يفكّرك بالقسط كل شهر ويوريك فاضل كام.</p>'}</div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">أهداف الادخار</h3><button class="link" data-act="newgoal">+ هدف</button></div>
-    ${S.goals.length ? S.goals.map(g=>`<button class="item" data-act="editgoal" data-id="${g.id}"><span class="dot" style="background:#0891B2"></span>
+    ${S.goals.length ? S.goals.map(g=>`<button class="item" data-act="editgoal" data-id="${g.id}">${tileH(guessIcon(g.name)||'coins')}
       <span class="grow"><div class="t">${esc(g.name)}</div><div class="s">${money(goalSaved(g))} من ${money(g.target)}</div></span></button>`).join('')
     : '<p class="small muted" style="margin:8px 0 0">مثلاً مصيف أو عربية: حط المبلغ، وكل ما تحوّش له يتحسب.</p>'}</div>`;
   { const fx = S.rems, autos = S.rems.filter(isAuto);
   h += `<div class="card"><div class="row between"><h3 style="margin:0">المصاريف الثابتة</h3><button class="link" data-act="newrem">+ مصروف ثابت</button></div>
-    ${fx.length ? fx.map(r=>`<button class="item" data-act="editrem" data-id="${r.id}"><span class="dot" style="background:${catColor(r.catId)}"></span>
+    ${fx.length ? fx.map(r=>`<button class="item" data-act="editrem" data-id="${r.id}">${tileH(guessIcon(r.name)||guessIcon(subName(r.catId,r.subId))||catIcon(r.catId))}
       <span class="grow"><div class="t">${esc(r.name)}</div><div class="s">${isAuto(r)?'مبلغ ثابت':'المبلغ بيتغير'} · ${esc(subName(r.catId,r.subId)||catName(r.catId))}</div></span>
       ${isAuto(r)?`<span class="amt">${money(r.amount)}</span>`:''}</button>`).join('')
       + (autos.length?`<div class="row between small muted" style="padding-top:10px;border-top:1px solid var(--line)"><span>إجمالي المبالغ الثابتة كل شهر</span><b style="color:var(--ink)">${money(sum(autos))}</b></div>`:'')
@@ -1079,7 +1428,7 @@ function vSettings(){
 /* ---------- أول تشغيل ---------- */
 function vSetup(){
   const st = S.setup;
-  let h = `<div class="wrap setup"><img class="logo" src="icons/icon-192.png" alt=""><h1>مصروف البيت</h1>`;
+  let h = `<div class="wrap setup"><button class="link" data-act="setlang" data-v="${settings.lang==='en'?'ar':'en'}" style="float:inline-end" data-notr>${settings.lang==='en'?'العربي':'English'}</button><img class="logo" src="icons/icon-192.png" alt=""><h1>مصروف البيت</h1>`;
   // أول شاشة: الاسم بس، والتطبيق يشتغل على الموبايل على طول. المزامنة موجودة في الإعدادات لمن يحتاجها.
   if(st.step===1 || !st.mode) return h + `<p class="muted">حسابات بيتك في مكان واحد، وبتشتغل حتى من غير نت.</p>
     <label class="f">اسمك إيه؟</label><input class="inp" id="nm" autocomplete="given-name" value="${esc(settings.userName||'')}">
@@ -1180,13 +1529,23 @@ function calcPad(d){
   return `<div class="calc"><div class="disp">${esc(d._calc)||'<span>٠</span>'}${d._calc && !isNaN(v) && /[+\-×÷]/.test(d._calc)?`<span>= ${num(v)}</span>`:''}</div>
     <div class="ck">${K('7')}${K('8')}${K('9')}${K('÷','op')}${K('4')}${K('5')}${K('6')}${K('×','op')}${K('1')}${K('2')}${K('3')}${K('−','op')}${K('.')}${K('0')}${K('⌫','op')}${K('+','op')}${K('C','op')}${K('C','op').replace('data-v="C"','data-v="C" style="visibility:hidden"')}${K('=','eq')}</div></div>`;
 }
+function impactHTML(d){
+  const a = parseNum(d.amount); if(!(a>0) || d.type==='in') return '';
+  const p = pFor(d.date||today()) || curP(), c = cat(d.catId) || S.cats[0]; if(!c) return '';
+  const others = outs().filter(e=>inP(e,p) && e.id!==d.id), b = +c.budget||0;
+  if(b){ const before = b - sum(others.filter(e=>e.catId===c.id)), after = before - a;
+    return `<div class="impact ${after<0?'bad':''}">${tileH(catIcon(c.id))}<div class="grow">هيتخصم من <b>ظرف ${esc(c.name)}</b><div class="small muted">فاضل فيه ${num(before)} ← <span class="ar">${after<0?'زيادة '+num(-after):num(after)} ج.م</span></div></div></div>`; }
+  const inc = sum(ins().filter(e=>inP(e,p))) + p.carry; if(!(inc>0)) return '';
+  const before = inc - sum(others), after = before - a;
+  return `<div class="impact ${after<0?'bad':''}">${tileH('envelopes')}<div class="grow">هيتخصم من <b>ظرف الشهر</b><div class="small muted">فاضل فيه ${num(before)} ← <span class="ar">${num(after)} ج.م</span></div></div></div>`;
+}
 function shExp(){
   const d = sheet.draft, c = cat(d.catId) || S.cats[0];
   const rem = d.remId && S.rems.find(r=>r.id===d.remId);
   const inn = d.type==='in';
   const tg = `<div class="seg" style="margin:6px 0 10px">${d.remId?'':`<button class="${inn?'':'on'}" data-act="dtype" data-v="out">مصروف</button><button class="${inn?'on':''}" data-act="dtype" data-v="in">وارد</button>`}</div>`;
   if(inn) return `<h2>${d._new?'وارد جديد':'تعديل وارد'}</h2>${tg}
-    <div class="amtwrap"><input class="inp amtinp" data-df="amount" inputmode="decimal" placeholder="٠" value="${esc(d.amount)}" autocomplete="off" style="color:var(--accent)"><button class="calcbtn ${d._calc!==undefined?'on':''}" data-act="calc" aria-label="آلة حاسبة">🧮</button></div>${calcPad(d)}
+    <div class="amtcard"><div class="k">المبلغ</div><div class="amtwrap"><input class="amtbig" data-df="amount" inputmode="decimal" placeholder="٠" value="${esc(d.amount)}" autocomplete="off" style="color:var(--accent)"><button class="calcbtn ${d._calc!==undefined?'on':''}" data-act="calc" aria-label="آلة حاسبة">🧮</button></div></div>${calcPad(d)}
     <label class="f">المصدر</label>
     <div class="chips wrapc">${incSources().map(x=>`<button class="chip ${d.src===x?'on':''}" data-act="dsrc" data-v="${esc(x)}">${esc(x)}</button>`).join('')}
       <button class="chip add" data-act="dnewsrc">+ جديد</button></div>
@@ -1200,9 +1559,10 @@ function shExp(){
     ${rem?`<p class="small muted" style="margin:0">${esc(rem.name)}${rem.lastAmount?` · آخر مرة ${money(rem.lastAmount)}`:''}</p>`:''}
     ${d.gameyaId?`<p class="small muted" style="margin:0">قسط ${esc(S.gameyas.find(g=>g.id===d.gameyaId)?.name||'جمعية')}</p>`:''}
     ${d.goalId?`<p class="small muted" style="margin:0">تحويش لهدف: ${esc(S.goals.find(g=>g.id===d.goalId)?.name||'')}</p>`:''}
-    <div class="amtwrap"><input class="inp amtinp" data-df="amount" inputmode="decimal" placeholder="٠" value="${esc(d.amount)}" autocomplete="off"><button class="calcbtn ${d._calc!==undefined?'on':''}" data-act="calc" aria-label="آلة حاسبة">🧮</button></div>${calcPad(d)}
+    <div class="amtcard"><div class="k">المبلغ</div><div class="amtwrap"><input class="amtbig" data-df="amount" inputmode="decimal" placeholder="٠" value="${esc(d.amount)}" autocomplete="off"><button class="calcbtn ${d._calc!==undefined?'on':''}" data-act="calc" aria-label="آلة حاسبة">🧮</button></div></div>${calcPad(d)}
     <label class="f">البند</label>
-    <div class="chips wrapc">${S.cats.map(x=>`<button class="chip ${x.id===c.id?'on':''}" data-act="dcat" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip add" data-act="dnewcat">+ بند</button></div>
+    <div class="cchips">${S.cats.map(x=>`<button class="cchip ${x.id===c.id?'on':''}" data-act="dcat" data-id="${x.id}">${ico(catIcon(x.id))}${esc(x.name)}</button>`).join('')}<button class="cchip add" data-act="dnewcat">+ بند</button></div>
+    <div id="impact">${impactHTML(d)}</div>
     <label class="f">البند الفرعي (اختياري)</label>
     <div class="chips wrapc"><button class="chip ${!d.subId?'on':''}" data-act="dsub" data-id="">بدون</button>
       ${c.subs.map(s=>`<button class="chip ${d.subId===s.id?'on':''}" data-act="dsub" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
@@ -1254,7 +1614,7 @@ function shCat(){
   return `<h2>${d._new?'بند جديد':'تعديل البند'}</h2>
     <label class="f">الاسم</label><input class="inp" data-cf="name" value="${esc(d.name)}">
     <label class="f">ميزانية شهرية (اختياري)</label><input class="inp" data-cf="budget" inputmode="decimal" value="${d.budget||''}" placeholder="مثلاً ٨٠٠٠">
-    <label class="f">اللون</label><div class="swatches">${COLORS.map(k=>`<button class="sw ${d.color===k?'on':''}" style="background:${k}" data-act="ccolor" data-v="${k}" aria-label="لون"></button>`).join('')}</div>
+    <label class="f">الأيقونة</label><div class="ipick">${(()=>{ const cur = d.icon || guessIcon(d.name) || DEF_ICON[d.id] || 'tag'; return ICON_KEYS.map(k=>`<button class="${cur===k?'on':''}" data-act="cicon" data-v="${k}" aria-label="أيقونة">${ico(k)}</button>`).join(''); })()}</div>
     <label class="f">البنود الفرعية</label>
     ${d.subs.map((s,i)=>`<div class="subrow"><input class="inp" data-sub="${i}" value="${esc(s.name)}"><button class="x" data-act="cdelsub" data-i="${i}" aria-label="حذف">✕</button></div>`).join('')}
     <button class="link" data-act="caddsub">+ بند فرعي</button>
@@ -1468,12 +1828,16 @@ document.addEventListener('click', async ev => {
     newcat(){ openSheet('cat',{_new:true,id:uid(8),name:'',color:COLORS[S.cats.length%COLORS.length],budget:'',subs:[]}); },
     editcat(){ openSheet('cat',clone(cat(id))); },
     ccolor(){ sheet.draft.color=v; renderSheet(); },
+    cicon(){ sheet.draft.icon=v; renderSheet(); },
+    lookacc(){ settings.look={...look(), acc:v}; saveSettings(); applyTheme(); render(); },
+    looktheme(){ settings.look={...look(), theme:v}; saveSettings(); applyTheme(); render(); },
+    setlang(){ settings.lang=v; saveSettings(); applyTheme(); render(); },
     caddsub(){ sheet.draft.subs.push({id:uid(8),name:''}); renderSheet(); setTimeout(()=>[...document.querySelectorAll('[data-sub]')].pop()?.focus(),50); },
     cdelsub(){ const s=sheet.draft.subs[+el.dataset.i]; const n=S.exps.filter(e=>e.subId===s.id).length;
       if(n && !confirm(`فيه ${num(n)} مصروف على "${s.name}". هيفضلوا محسوبين على البند الرئيسي. تكمّل؟`)) return;
       sheet.draft.subs.splice(+el.dataset.i,1); renderSheet(); },
     savecat(){ const d=sheet.draft; if(!d.name.trim()) return toast('اكتب اسم البند');
-      const c={id:d.id,name:d.name.trim(),color:d.color,budget:parseNum(d.budget)||0,subs:d.subs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim()}))};
+      const c={id:d.id,name:d.name.trim(),color:d.color,budget:parseNum(d.budget)||0,subs:d.subs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim()}))}; if(d.icon) c.icon=d.icon;
       const list=clone(S.cats), i=list.findIndex(x=>x.id===c.id); i<0?list.push(c):list[i]=c;
       Store.saveCats(list); closeSheet(); toast('اتحفظ ✓'); },
     delcat(){ const d=sheet.draft;
@@ -1547,7 +1911,7 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('input', ev => {
   const t = ev.target, ds_ = t.dataset;
-  if(ds_.df){ sheet.draft[ds_.df]=t.value; }
+  if(ds_.df){ sheet.draft[ds_.df]=t.value; if(sheet.type==='exp' && (ds_.df==='amount'||ds_.df==='date')){ const im=$('#impact'); if(im) im.innerHTML=impactHTML(sheet.draft); } }
   else if(ds_.cf){ sheet.draft[ds_.cf]=t.value; }
   else if(ds_.sub!==undefined){ sheet.draft.subs[+ds_.sub].name=t.value; }
   else if(ds_.rmf){ sheet.draft[ds_.rmf]=t.value; if(ds_.rmf==='catId'){ sheet.draft.subId=''; renderSheet(); } }
@@ -1607,9 +1971,10 @@ function sheetXML(rows, widths){
     const o = typeof c==='object' ? c : {v:c}, ref=col(ci)+(ri+1), st=o.s?` s="${o.s}"`:'';
     return typeof o.v==='number' ? `<c r="${ref}"${st}><v>${o.v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t>${x(o.v)}</t></is></c>`;
   }).join('')+'</row>').join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData></worksheet>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="${settings.lang==='en'?0:1}" workbookViewId="0"/></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData></worksheet>`;
 }
 function xlsxBlob(sheets){
+  if(settings.lang==='en') sheets = sheets.map(sh=>({...sh, name:trS(sh.name), rows:sh.rows.map(r=>r.map(c=>typeof c==='string'?trS(c):(c&&typeof c.v==='string'?{...c,v:trS(c.v)}:c)))}));
   const NS='http://schemas.openxmlformats.org/', X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', WS='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml';
   const files = {
     '[Content_Types].xml': `${X}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${WS}"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
