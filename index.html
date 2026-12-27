@@ -6,7 +6,7 @@
 <title>مصروف البيت</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2E7D6B">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -299,7 +299,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -315,15 +315,16 @@ async function sbRpc(fn, body){
 }
 const devName = () => { const u=navigator.userAgent; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'جهاز'; };
 const lic = () => settings.lic || null;
+const devId = () => { if(!settings.did){ settings.did = uid(16); saveSettings(); } return settings.did; };
 function licOk(){ const L = lic(); return !!(L && L.code && L.status==='active' && Date.now()-(L.okAt||0) < LIC_GRACE); }
 async function checkLicense(force){
   const L = lic(); if(!L?.code || licBusy) return;
   if(!force && L.checkedAt && Date.now()-L.checkedAt < LIC_EVERY) return;
   licBusy = true;
   try {
-    const j = await sbRpc('check_code', {p_code:L.code, p_device:devName(), p_ver:APP_VERSION});
+    const j = await sbRpc('check_code', {p_code:L.code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
     const now = Date.now(), was = L.status;
-    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name};
+    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name, owner: !!j.owner};
     saveSettings(); if(was!==settings.lic.status || force) render();
   } catch(e){ /* مفيش نت أو السيرفر واقف: نكمّل عادي لحد فترة السماح */ }
   finally { licBusy = false; }
@@ -334,10 +335,10 @@ async function activateCode(code){
   if(!code.includes('-')) code = 'MSR-'+code.slice(3);
   licBusy = true; licErr=''; render();
   try {
-    const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION});
+    const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
     licBusy = false;
-    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
-    else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
+    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name, owner:!!j.owner}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
+    else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : j.status==='other_device' ? 'الكود ده متفعّل على موبايل تاني. كل كود بيشتغل على موبايل واحد، فاطلب كود خاص بيك من اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
   } catch(e){ licBusy = false; licErr = 'محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.'; render(); }
 }
 /* ---------- الآراء ---------- */
@@ -427,7 +428,7 @@ function vLicense(){
   if(L.status==='active') return h0 + `<p class="muted">محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.</p>
     ${err}<button class="btn" data-act="licretry" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'جرّب تاني'}</button>
     <button class="btn ghost" data-act="licexport">تصدير حساباتي Excel</button></div>`;
-  return h0 + `<div class="card alert"><b>التطبيق متوقف على الموبايل ده</b><p class="small" style="margin:6px 0 0">${L.status==='blocked'?'فترة التجربة خلصت أو الاشتراك اتوقف.':'الكود ده مبقاش شغال.'} كلّم اللي بعتلك التطبيق علشان يفعّله تاني.</p></div>
+  return h0 + `<div class="card alert"><b>التطبيق متوقف على الموبايل ده</b><p class="small" style="margin:6px 0 0">${L.status==='blocked'?'فترة التجربة خلصت أو الاشتراك اتوقف. كلّم اللي بعتلك التطبيق علشان يفعّله تاني.':L.status==='other_device'?'الكود ده اتفعّل على موبايل تاني. لو غيّرت موبايلك أو مسحت التطبيق، كلّم اللي بعتلك التطبيق علشان يفكّ الربط، وبعدها اضغط «جرّب تاني».':'الكود ده مبقاش شغال. كلّم اللي بعتلك التطبيق علشان يفعّله تاني.'}</p></div>
     <p class="small muted">حساباتك لسه محفوظة على الموبايل ومحدش شافها، وتقدر تاخدها معاك:</p>
     <button class="btn" data-act="licexport">تصدير حساباتي Excel</button>
     <button class="btn ghost" data-act="licbackup">نسخة احتياطية</button>
@@ -576,7 +577,7 @@ async function start(){
   S.err=''; S.ready=false;
   try { navigator.storage?.persist?.().catch(()=>{}); } catch {}
   if(settings.appVer!==APP_VERSION){ const upgraded = !!settings.userName && settings.mode; settings.appVer=APP_VERSION; saveSettings();
-    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓', null, null, 3000), 900); }
+    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ ولوجو جديد', null, null, 3000), 900); }
   if(!settings.userName || !settings.mode){ render(); return; }
   Store = settings.mode==='cloud' ? Cloud : Local;
   try { await Store.init(); }
@@ -1007,7 +1008,9 @@ function exportCompare(){
 
 /* ---------- الإعدادات ---------- */
 function vSettings(){
-  let h = `<div class="card"><h3>اسمك على الموبايل ده</h3><input class="inp" data-sf="userName" value="${esc(settings.userName)}"></div>`;
+  let h = lic()?.owner ? `<div class="card" style="border:1px solid var(--accent-soft)"><div class="row between" style="gap:12px"><div class="grow"><h3 style="margin:0 0 2px">إدارة الأكواد والآراء</h3>
+    <div class="small muted">اعمل كود لحد جديد وابعتهوله، أو وقّف كود، أو اقرا الآراء.</div></div><button class="mini" data-act="openadmin">افتح</button></div></div>` : '';
+  h += `<div class="card"><h3>اسمك على الموبايل ده</h3><input class="inp" data-sf="userName" value="${esc(settings.userName)}"></div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">البنود</h3><button class="link" data-act="newcat">+ بند جديد</button></div>
     ${S.cats.map(c=>`<button class="item" data-act="editcat" data-id="${c.id}"><span class="dot" style="background:${c.color}"></span>
       <span class="grow"><div class="t">${esc(c.name)}</div><div class="s">${c.subs.length?c.subs.map(s=>esc(s.name)).join('، '):'من غير بنود فرعية'}</div></span>
@@ -1327,6 +1330,7 @@ document.addEventListener('click', async ev => {
       d.items.filter(it=>it.on).forEach(it=>mk(it.name,it.catId,it.subId,it.amount));
       if((d.extraName||'').trim()) mk(d.extraName.trim(), cat('home')?'home':S.cats[0].id, '', d.extraAmt);
       closeSheet(); goHome(); toast(nF||sal>0 ? 'التطبيق جاهز ✓ سجّل أي مصروف بزرار +' : 'تمام ✓ سجّل أي مصروف بزرار +', null, null, 4000); },
+    openadmin(){ const u = new URL('admin.html', location.href).href; const w = window.open(u, '_blank'); if(!w) location.href = u; },
     licgo(){ activateCode($('#lcode')?.value); },
     licretry(){ licErr=''; checkLicense(true).then(()=>{ if(!licOk()){ licErr = navigator.onLine ? (lic()?.status==='active'?'لسه مش قادر أوصل للسيرفر، جرّب كمان شوية.':'') : 'مفيش نت دلوقتي.'; render(); } }); },
     licnew(){ settings.lic = null; saveSettings(); licErr=''; render(); },

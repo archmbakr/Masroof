@@ -1,7 +1,7 @@
 // مصروف البيت: يخلّي التطبيق يفتح من غير نت
-const VERSION = 'masroof-v12';
+const VERSION = 'masroof-v13';
 const SHELL = ['./', './index.html', './manifest.json',
-  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/favicon-64.png'];
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const FB_FILES = ['firebase-app.js', 'firebase-firestore.js'].map(f => FB + f);
 const CACHE_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
