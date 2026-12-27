@@ -299,7 +299,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 13;
+const APP_VERSION = 14;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -319,13 +319,13 @@ const devId = () => { if(!settings.did){ settings.did = uid(16); saveSettings();
 function licOk(){ const L = lic(); return !!(L && L.code && L.status==='active' && Date.now()-(L.okAt||0) < LIC_GRACE); }
 async function checkLicense(force){
   const L = lic(); if(!L?.code || licBusy) return;
-  if(!force && L.checkedAt && Date.now()-L.checkedAt < LIC_EVERY) return;
+  if(!force && L.checkedAt && Date.now()-L.checkedAt < LIC_EVERY && L.ver===APP_VERSION) return; // بعد أي تحديث بنتأكد على طول
   licBusy = true;
   try {
     const j = await sbRpc('check_code', {p_code:L.code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
     const now = Date.now(), was = L.status;
-    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name, owner: !!j.owner};
-    saveSettings(); if(was!==settings.lic.status || force) render();
+    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name, owner: !!j.owner, ver: APP_VERSION};
+    saveSettings(); if(was!==settings.lic.status || force || !!L.owner!==!!j.owner) render();
   } catch(e){ /* مفيش نت أو السيرفر واقف: نكمّل عادي لحد فترة السماح */ }
   finally { licBusy = false; }
 }
@@ -337,7 +337,7 @@ async function activateCode(code){
   try {
     const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
     licBusy = false;
-    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name, owner:!!j.owner}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
+    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name, owner:!!j.owner, ver:APP_VERSION}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
     else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : j.status==='other_device' ? 'الكود ده متفعّل على موبايل تاني. كل كود بيشتغل على موبايل واحد، فاطلب كود خاص بيك من اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
   } catch(e){ licBusy = false; licErr = 'محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.'; render(); }
 }
