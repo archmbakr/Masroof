@@ -1,5 +1,5 @@
 // مصروف البيت: يخلّي التطبيق يفتح من غير نت
-const VERSION = 'masroof-v10';
+const VERSION = 'masroof-v11';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -33,8 +33,9 @@ self.addEventListener('fetch', e => {
   // الملفات بتتفتح من الحفظ فوراً، وتتحدّث في الخلفية لو فيه نت
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
-    const key = req.mode === 'navigate' ? './index.html' : req;
-    const cached = await c.match(key, { ignoreSearch: req.mode === 'navigate' });
+    const isApp = req.mode === 'navigate' && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
+    const key = isApp ? './index.html' : req;
+    const cached = await c.match(key, { ignoreSearch: isApp });
     const fresh = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) c.put(key, res.clone());
       return res;

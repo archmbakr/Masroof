@@ -285,7 +285,64 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 10;
+const APP_VERSION = 11;
+/* ---------- كود الدعوة (الترخيص) ---------- */
+const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
+const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
+let licBusy = false, licErr = '';
+async function sbRpc(fn, body){
+  const c = new AbortController(), t = setTimeout(()=>c.abort(), 9000);
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:'POST', headers:{apikey:SB_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body), signal:c.signal});
+    const j = await r.json().catch(()=>null);
+    if(!r.ok) throw Object.assign(new Error(j?.message||('HTTP '+r.status)), {status:r.status});
+    return j;
+  } finally { clearTimeout(t); }
+}
+const devName = () => { const u=navigator.userAgent; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'جهاز'; };
+const lic = () => settings.lic || null;
+function licOk(){ const L = lic(); return !!(L && L.code && L.status==='active' && Date.now()-(L.okAt||0) < LIC_GRACE); }
+async function checkLicense(force){
+  const L = lic(); if(!L?.code || licBusy) return;
+  if(!force && L.checkedAt && Date.now()-L.checkedAt < LIC_EVERY) return;
+  licBusy = true;
+  try {
+    const j = await sbRpc('check_code', {p_code:L.code, p_device:devName(), p_ver:APP_VERSION});
+    const now = Date.now(), was = L.status;
+    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name};
+    saveSettings(); if(was!==settings.lic.status || force) render();
+  } catch(e){ /* مفيش نت أو السيرفر واقف: نكمّل عادي لحد فترة السماح */ }
+  finally { licBusy = false; }
+}
+async function activateCode(code){
+  code = String(code||'').trim().toUpperCase().replace(/\s/g,'');
+  if(!/^MSR-?[A-Z0-9]{6}$/.test(code)){ licErr='الكود شكله كده: MSR-AB12CD'; render(); return; }
+  if(!code.includes('-')) code = 'MSR-'+code.slice(3);
+  licBusy = true; licErr=''; render();
+  try {
+    const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION});
+    licBusy = false;
+    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
+    else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
+  } catch(e){ licBusy = false; licErr = 'محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.'; render(); }
+}
+function vLicense(){
+  const L = lic(), h0 = `<div class="wrap setup"><img class="logo" src="icons/icon-192.png" alt=""><h1>مصروف البيت</h1>`;
+  const err = licErr ? `<p class="small up" style="margin:8px 0 0">${esc(licErr)}</p>` : '';
+  if(!L?.code) return h0 + `<p class="muted">اكتب كود الدعوة اللي وصلك مع لينك التطبيق. ده بيتعمل مرة واحدة بس.</p>
+    <label class="f">كود الدعوة</label><input class="inp" id="lcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MSR-AB12CD" style="direction:ltr;text-align:center;font-size:20px;letter-spacing:2px">
+    ${err}<button class="btn" data-act="licgo" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'تفعيل'}</button>
+    <p class="small muted" style="text-align:center;margin-top:14px">حساباتك بتتحفظ على موبايلك بس، والكود بيتأكد إن التطبيق متفعّل بس.</p></div>`;
+  if(L.status==='active') return h0 + `<p class="muted">محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.</p>
+    ${err}<button class="btn" data-act="licretry" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'جرّب تاني'}</button>
+    <button class="btn ghost" data-act="licexport">تصدير حساباتي Excel</button></div>`;
+  return h0 + `<div class="card alert"><b>التطبيق متوقف على الموبايل ده</b><p class="small" style="margin:6px 0 0">${L.status==='blocked'?'فترة التجربة خلصت أو الاشتراك اتوقف.':'الكود ده مبقاش شغال.'} كلّم اللي بعتلك التطبيق علشان يفعّله تاني.</p></div>
+    <p class="small muted">حساباتك لسه محفوظة على الموبايل ومحدش شافها، وتقدر تاخدها معاك:</p>
+    <button class="btn" data-act="licexport">تصدير حساباتي Excel</button>
+    <button class="btn ghost" data-act="licbackup">نسخة احتياطية</button>
+    <button class="btn ghost" data-act="licretry">اتفعّل تاني؟ جرّب</button>
+    <button class="btn ghost" data-act="licnew">عندي كود تاني</button></div>`;
+}
 const addDays = (d,k) => { const [y,m,dd]=d.split('-').map(Number); return ds(new Date(y,m-1,dd+k)); };
 const dayCount = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;
 const lastDay = ym => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m,0)); };
@@ -428,7 +485,7 @@ async function start(){
   S.err=''; S.ready=false;
   try { navigator.storage?.persist?.().catch(()=>{}); } catch {}
   if(settings.appVer!==APP_VERSION){ const upgraded = !!settings.userName && settings.mode; settings.appVer=APP_VERSION; saveSettings();
-    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓ المصاريف الثابتة بقت بتتعلّم بند بند وقت الدفع', null, null, 5000), 900); }
+    if(upgraded) setTimeout(()=>toast('اتحدّث التطبيق ✓', null, null, 3000), 900); }
   if(!settings.userName || !settings.mode){ render(); return; }
   Store = settings.mode==='cloud' ? Cloud : Local;
   try { await Store.init(); }
@@ -453,6 +510,7 @@ function statusPill(){
 function render(){
   const app = $('#app');
   if(!settings.userName || !settings.mode){ app.innerHTML = vSetup(); renderSheet(); return; }
+  if(!licOk()){ app.innerHTML = vLicense(); sheet=null; $('#sheet').innerHTML=''; if(lic()?.code && !licBusy && Date.now()-(lic().checkedAt||0) > 30000) checkLicense(true); return; }
   if(S.err){ app.innerHTML = `<div class="wrap setup"><div class="card"><b>مش قادر أوصل للمزامنة</b><p class="muted">${esc(S.err)}</p><button class="btn" data-act="retry">جرّب تاني</button></div></div>`; return; }
   if(S.locked && settings.pin){ if(!S.pin||S.pin.mode!=='unlock') S.pin={mode:'unlock',val:''}; app.innerHTML = vLock(); sheet=null; $('#sheet').innerHTML=''; return; }
   if(!S.ready){ app.innerHTML = '<div class="wrap setup"><p class="muted">بيحمّل…</p></div>'; return; }
@@ -693,6 +751,8 @@ async function pinKey(v){
   }
   if(P.mode==='unlock') render(); else renderSheet();
 }
+window.addEventListener('online', ()=>checkLicense(true));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkLicense(false); });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden) hiddenAt = Date.now();
@@ -1142,6 +1202,11 @@ document.addEventListener('click', async ev => {
     'do-join'(){ const o=parseJoin($('#jcode').value); if(!o) return toast('الكود مش صحيح، انسخه كله تاني');
       enableCloud(o.c, o.h, false).then(()=>{ if(!S.err) toast('انضميت ✓'); }); },
     retry(){ start(); },
+    licgo(){ activateCode($('#lcode')?.value); },
+    licretry(){ licErr=''; checkLicense(true).then(()=>{ if(!licOk()){ licErr = navigator.onLine ? (lic()?.status==='active'?'لسه مش قادر أوصل للسيرفر، جرّب كمان شوية.':'') : 'مفيش نت دلوقتي.'; render(); } }); },
+    licnew(){ settings.lic = null; saveSettings(); licErr=''; render(); },
+    licexport(){ exportXlsx(periodEntries(['0000-01-01','9999-12-31']), `masroof-all-${today()}.xlsx`); },
+    licbackup(){ doBackup(); },
     toastact(){ const f=toastFn; toastFn=null; $('#toast').classList.remove('show'); f&&f(); },
     // lock
     pk(){ pinKey(v); },
@@ -1346,6 +1411,7 @@ document.addEventListener('input', ev => {
   else if(ds_.q!==undefined){ S.list.q=t.value; const r=$('#lres'); if(r) r.innerHTML=listResults();
     const mb=document.querySelector('main .monthbar'); if(mb) mb.style.display=t.value.trim()?'none':''; }
 });
+document.addEventListener('keydown', ev => { if(ev.key==='Enter' && ev.target.id==='lcode') activateCode(ev.target.value); if(ev.key==='Enter' && ev.target.id==='nm') $('[data-act="s-name"]')?.click(); });
 document.addEventListener('change', ev => {
   const t = ev.target;
   if((t.dataset.gf==='start'||t.dataset.gf==='curStart') && sheet?.type==='endp'){ const d=sheet.draft; if(d.choice && Math.round(endInfo(d).left)===0) d.choice=''; renderSheet(); }
@@ -1451,7 +1517,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(!hadSW) return;
     if(!sheet && !S.locked) location.reload(); else toast('فيه تحديث جديد', 'حدّث', ()=>location.reload(), 10000); });
 }
-start();
+start(); setTimeout(()=>checkLicense(false), 1500);
 </script>
 </body>
 </html>

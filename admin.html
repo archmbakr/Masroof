@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>إدارة مصروف البيت</title>
+<meta name="theme-color" content="#2E7D6B">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F2EC;--card:#FFF;--ink:#1E2826;--muted:#6C7673;--line:#E5E0D6;--accent:#2E7D6B;--accent-ink:#FFF;--accent-soft:#E3F0EC;--danger:#C2410C;--danger-soft:#FBE9E1;--warn:#B45309;--warn-soft:#FDF1DC;--shadow:0 1px 2px rgba(30,40,38,.06),0 4px 14px rgba(30,40,38,.05)}
+@media (prefers-color-scheme: dark){:root{--bg:#121715;--card:#1B2220;--ink:#E9EEEC;--muted:#93A09B;--line:#2A3330;--accent:#4FB39A;--accent-ink:#0E1513;--accent-soft:#1D332D;--danger:#F0845A;--danger-soft:#3A2219;--warn:#E6A94F;--warn-soft:#352914;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.5;padding:calc(14px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1{font-size:22px;margin:0}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;min-height:46px}
+.inp:focus{border-color:var(--accent)}
+label{display:block;margin:12px 0 6px;font-size:14px;color:var(--muted);font-weight:500}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;margin-top:14px}
+.btn:disabled{opacity:.5}
+.mini{padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line);white-space:nowrap}
+.mini.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mini.bad{color:var(--danger);border-color:var(--danger-soft)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.u{padding:14px 0;border-top:1px solid var(--line)}
+.u:first-child{border-top:0;padding-top:2px}
+.code{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--bg);padding:2px 8px;border-radius:8px;letter-spacing:1px}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.on{background:var(--accent-soft);color:var(--accent)}
+.pill.off{background:var(--danger-soft);color:var(--danger)}
+.pill.new{background:var(--warn-soft);color:var(--warn)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.show{opacity:1}
+.err{color:var(--danger);font-size:14px;margin-top:8px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+<script>
+const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
+const APP_LINK = 'https://archmbakr.github.io/Masroof/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Math.round(n).toLocaleString('ar-EG');
+const store = { get(){ try { return localStorage.getItem('masroof_admin_key') || ''; } catch { return ''; } },
+                set(v){ try { v ? localStorage.setItem('masroof_admin_key', v) : localStorage.removeItem('masroof_admin_key'); } catch {} } };
+let KEY = store.get(), users = [], busy = false, err = '', filter = 'all', q = '';
+let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); };
+
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:'POST', headers:{apikey:SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => null);
+  if(!r.ok) throw Object.assign(new Error(j?.message || ('HTTP ' + r.status)), {status:r.status, forbidden: (j?.message||'').includes('forbidden')});
+  return j;
+}
+const ago = ts => {
+  if(!ts) return 'لسه';
+  const m = (Date.now() - new Date(ts)) / 6e4;
+  if(m < 2) return 'دلوقتي';
+  if(m < 60) return `من ${num(m)} دقيقة`;
+  if(m < 1440) return `من ${num(m/60)} ساعة`;
+  const d = Math.floor(m/1440); return d === 1 ? 'امبارح' : `من ${num(d)} يوم`;
+};
+const day = ts => ts ? new Date(ts).toLocaleDateString('ar-EG', {day:'numeric', month:'short', year:'numeric'}) : '—';
+const inviteText = u => `أهلاً ${u.name} 👋\nده تطبيق «مصروف البيت» لحسابات البيت، جرّبه وقولي رأيك.\n\nاللينك: ${APP_LINK}\nكود التفعيل: ${u.code}\n\n📱 آيفون: افتح اللينك من Safari ← زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة.\n🤖 أندرويد: افتح اللينك من Chrome ← ⋮ ← «تثبيت التطبيق».\n\nأول مرة هيطلب اسمك وكود التفعيل. حساباتك بتتحفظ على موبايلك بس ومحدش يقدر يشوفها.`;
+
+async function load(){
+  busy = true; err = ''; render();
+  try { users = await rpc('admin_list', {p_key: KEY}); store.set(KEY); }
+  catch(e){ if(e.forbidden){ err = 'مفتاح الإدارة غلط'; KEY = ''; store.set(''); } else err = 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.'; }
+  busy = false; render();
+}
+
+function render(){
+  const app = $('#app');
+  if(!KEY || (err && !users.length && err.includes('مفتاح'))){
+    app.innerHTML = `<div class="row" style="margin-top:20px"><img src="icons/icon-192.png" alt="" style="width:48px;height:48px;border-radius:14px"><h1>إدارة مصروف البيت</h1></div>
+      <div class="card"><p class="muted" style="margin-top:0">الصفحة دي ليك انت بس. اكتب مفتاح الإدارة مرة واحدة على الجهاز ده.</p>
+      <label>مفتاح الإدارة</label><input class="inp" id="k" type="password" autocomplete="current-password" style="direction:ltr">
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}<button class="btn" id="login" ${busy?'disabled':''}>${busy?'بيتأكد…':'دخول'}</button></div>`;
+    $('#login').onclick = () => { KEY = $('#k').value.trim(); if(KEY) load(); };
+    $('#k').onkeydown = e => { if(e.key === 'Enter') $('#login').click(); };
+    return;
+  }
+  const wk = Date.now() - 7*864e5;
+  const active7 = users.filter(u => u.status==='active' && u.last_seen && new Date(u.last_seen) > wk).length;
+  const blocked = users.filter(u => u.status==='blocked').length;
+  const notYet = users.filter(u => !u.activated_at).length;
+  let list = users;
+  if(filter==='active') list = list.filter(u => u.status==='active');
+  if(filter==='blocked') list = list.filter(u => u.status==='blocked');
+  if(filter==='new') list = list.filter(u => !u.activated_at);
+  if(q.trim()) list = list.filter(u => (u.name + ' ' + u.code + ' ' + u.note).toLowerCase().includes(q.trim().toLowerCase()));
+  const T = (k,t,n) => `<button class="tab ${filter===k?'on':''}" data-f="${k}">${t} (${num(n)})</button>`;
+  app.innerHTML = `
+    <div class="row between" style="margin-top:6px"><div class="row"><img src="icons/icon-192.png" alt="" style="width:40px;height:40px;border-radius:12px"><h1>إدارة مصروف البيت</h1></div>
+      <button class="mini" id="refresh">${busy?'…':'تحديث'}</button></div>
+    ${err ? `<div class="card err">${esc(err)}</div>` : ''}
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>${num(users.length)}</b><span>كل الأكواد</span></div>
+      <div class="stat"><b style="color:var(--accent)">${num(active7)}</b><span>فتحوا آخر أسبوع</span></div>
+      <div class="stat"><b style="color:var(--danger)">${num(blocked)}</b><span>متوقفين</span></div></div>
+    <div class="card"><b>كود جديد</b>
+      <div class="row" style="margin-top:8px;align-items:flex-end"><div class="grow"><label style="margin-top:0">الاسم</label><input class="inp" id="nn" placeholder="مثلاً: أحمد"></div></div>
+      <label>ملاحظة (اختياري)</label><input class="inp" id="nt" placeholder="مثلاً: زميل الشغل">
+      <button class="btn" id="add">عمل كود وابعته</button></div>
+    <input class="inp" id="q" type="search" placeholder="دوّر بالاسم أو الكود" value="${esc(q)}" style="margin-top:4px">
+    <div class="tabs">${T('all','الكل',users.length)}${T('active','شغالين',users.length-blocked)}${T('new','لسه ما فعّلوش',notYet)}${T('blocked','متوقفين',blocked)}</div>
+    <div class="card">${list.length ? list.map(u => `
+      <div class="u"><div class="row between"><div class="grow"><b>${esc(u.name)}</b> ${u.note?`<span class="small muted">· ${esc(u.note)}</span>`:''}</div>
+        ${u.status==='blocked' ? '<span class="pill off">متوقف</span>' : u.activated_at ? '<span class="pill on">شغال</span>' : '<span class="pill new">لسه ما فعّلش</span>'}</div>
+        <div class="small muted" style="margin-top:4px"><span class="code">${esc(u.code)}</span></div>
+        <div class="small muted" style="margin-top:6px">${u.activated_at ? `فعّل ${day(u.activated_at)} · آخر فتح ${ago(u.last_seen)} · فتح ${num(u.opens)} مرة${u.device?' · '+esc(u.device):''}` : `اتعمل ${day(u.created_at)}`}</div>
+        <div class="acts">
+          <button class="mini pri" data-share="${esc(u.code)}">ابعت الدعوة</button>
+          ${u.status==='blocked' ? `<button class="mini" data-st="active" data-c="${esc(u.code)}">تفعيل تاني</button>` : `<button class="mini bad" data-st="blocked" data-c="${esc(u.code)}">إيقاف</button>`}
+          <button class="mini" data-ed="${esc(u.code)}">تعديل</button>
+          <button class="mini bad" data-del="${esc(u.code)}">حذف</button></div></div>`).join('')
+      : '<div class="empty">مفيش حد هنا.</div>'}</div>
+    <p class="small muted" style="text-align:center">إيقاف أي حد بيقفل التطبيق عنده أول ما يفتحه والنت شغال، ويقدر يصدّر حساباته.<br>
+      <button class="mini" id="logout" style="margin-top:10px">خروج من الصفحة على الجهاز ده</button></p>`;
+  $('#refresh').onclick = load;
+  $('#logout').onclick = () => { if(confirm('تخرج؟ هتحتاج المفتاح تاني.')){ KEY=''; users=[]; store.set(''); render(); } };
+  $('#q').oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos); };
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  $('#add').onclick = async () => {
+    const name = $('#nn').value.trim(), note = $('#nt').value.trim(); if(!name) return toast('اكتب الاسم');
+    try { const u = await rpc('admin_create', {p_key:KEY, p_name:name, p_note:note}); users.unshift(u); render(); share(u); }
+    catch(e){ toast('ما اتعملش، جرّب تاني'); }
+  };
+  document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(users.find(u => u.code === b.dataset.share)));
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+    const u = users.find(x => x.code === b.dataset.c), st = b.dataset.st;
+    if(st==='blocked' && !confirm(`توقف التطبيق عند ${u.name}؟ هيتقفل عنده أول ما يفتحه والنت شغال.`)) return;
+    try { const r = await rpc('admin_set_status', {p_key:KEY, p_code:u.code, p_status:st}); Object.assign(u, r); render(); toast(st==='blocked'?'اتوقف ✓':'اتفعّل ✓'); } catch { toast('ما اتغيرش، جرّب تاني'); }
+  });
+  document.querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => {
+    const u = users.find(x => x.code === b.dataset.ed);
+    const name = prompt('الاسم', u.name); if(name === null || !name.trim()) return;
+    const note = prompt('ملاحظة', u.note || ''); if(note === null) return;
+    try { const r = await rpc('admin_update', {p_key:KEY, p_code:u.code, p_name:name, p_note:note}); Object.assign(u, r); render(); toast('اتحفظ ✓'); } catch { toast('ما اتحفظش'); }
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const u = users.find(x => x.code === b.dataset.del);
+    if(!confirm(`تحذف كود ${u.name} خالص؟ التطبيق هيتقفل عنده، ومش هتشوفه في القايمة تاني. لو عاوز توقفه بس، استخدم «إيقاف».`)) return;
+    try { await rpc('admin_delete', {p_key:KEY, p_code:u.code}); users = users.filter(x => x !== u); render(); toast('اتحذف'); } catch { toast('ما اتحذفش'); }
+  });
+}
+function share(u){
+  if(!u) return; const text = inviteText(u);
+  if(navigator.share) navigator.share({text}).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(() => toast('اتنسخت الدعوة ✓ الصقها في واتساب'), () => prompt('انسخ الدعوة', text));
+}
+render(); if(KEY) load();
+</script>
+</body>
+</html>
