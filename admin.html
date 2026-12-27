@@ -70,7 +70,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const num = n => Math.round(n).toLocaleString('ar-EG');
 const store = { get(){ try { return localStorage.getItem('masroof_admin_key') || ''; } catch { return ''; } },
                 set(v){ try { v ? localStorage.setItem('masroof_admin_key', v) : localStorage.removeItem('masroof_admin_key'); } catch {} } };
-let KEY = store.get(), users = [], fbs = [], view = 'users', busy = false, err = '', filter = 'all', q = '';
+let KEY = store.get(), users = [], fbs = [], view = 'users', busy = false, err = '', filter = 'all', q = '', newDays = 30;
 let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); };
 
 async function rpc(fn, body){
@@ -88,7 +88,16 @@ const ago = ts => {
   const d = Math.floor(m/1440); return d === 1 ? 'امبارح' : `من ${num(d)} يوم`;
 };
 const day = ts => ts ? new Date(ts).toLocaleDateString('ar-EG', {day:'numeric', month:'short', year:'numeric'}) : '—';
-const inviteText = u => `أهلاً ${u.name} 👋\nده تطبيق «مصروف البيت» لحسابات البيت، جرّبه وقولي رأيك.\n\nاللينك: ${APP_LINK}\nكود التفعيل: ${u.code}\n\n📱 آيفون: افتح اللينك من Safari ← زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة.\n🤖 أندرويد: افتح اللينك من Chrome ← ⋮ ← «تثبيت التطبيق».\n\nأول مرة هيطلب اسمك وكود التفعيل. حساباتك بتتحفظ على موبايلك بس ومحدش يقدر يشوفها.`;
+const isExp = u => !!(u.expires_at && new Date(u.expires_at) < Date.now());
+const timeTxt = u => {
+  if(u.owner) return 'أدمن · من غير مدة';
+  if(u.expires_at){ const d = Math.ceil((new Date(u.expires_at) - Date.now())/864e5);
+    return d > 0 ? `فاضل ${num(d)} يوم (لحد ${day(u.expires_at)})` : `خلصت المدة يوم ${day(u.expires_at)}`; }
+  if(u.duration_days) return `المدة ${num(u.duration_days)} يوم، بتبدأ من أول تفعيل`;
+  return 'من غير مدة (مفتوح)';
+};
+const durTxt = d => !d ? '' : d===7 ? 'أسبوع' : d===30 ? 'شهر' : d===60 ? 'شهرين' : d===90 ? '٣ شهور' : `${num(d)} يوم`;
+const inviteText = u => `أهلاً ${u.name} 👋\nده تطبيق «مصروف البيت» لحسابات البيت، جرّبه وقولي رأيك.\n\nاللينك: ${APP_LINK}\nكود التفعيل: ${u.code}\n${u.duration_days ? `مدة التجربة: ${durTxt(u.duration_days)} من أول تفعيل\n` : ''}\n📱 آيفون: افتح اللينك من Safari ← زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة.\n🤖 أندرويد: افتح اللينك من Chrome ← ⋮ ← «تثبيت التطبيق».\n\nأول مرة هيطلب اسمك وكود التفعيل. حساباتك بتتحفظ على موبايلك بس ومحدش يقدر يشوفها.`;
 
 async function load(){
   busy = true; err = ''; render();
@@ -116,6 +125,7 @@ function render(){
   let list = users;
   if(filter==='active') list = list.filter(u => u.status==='active');
   if(filter==='blocked') list = list.filter(u => u.status==='blocked');
+  if(filter==='exp') list = list.filter(isExp);
   if(filter==='new') list = list.filter(u => !u.activated_at);
   if(q.trim()) list = list.filter(u => (u.name + ' ' + u.code + ' ' + u.note).toLowerCase().includes(q.trim().toLowerCase()));
   const T = (k,t,n) => `<button class="tab ${filter===k?'on':''}" data-f="${k}">${t} (${num(n)})</button>`;
@@ -132,12 +142,16 @@ function render(){
     <div class="card"><b>كود جديد</b>
       <div class="row" style="margin-top:8px;align-items:flex-end"><div class="grow"><label style="margin-top:0">الاسم</label><input class="inp" id="nn" placeholder="مثلاً: أحمد"></div></div>
       <label>ملاحظة (اختياري)</label><input class="inp" id="nt" placeholder="مثلاً: زميل الشغل">
+      <label>مدة التجربة (بتبدأ من أول تفعيل)</label>
+      <div class="tabs" style="margin-top:0;flex-wrap:wrap">${[[7,'أسبوع'],[30,'شهر'],[60,'شهرين'],[90,'٣ شهور'],[0,'مفتوح']].map(([d,t])=>`<button class="tab ${newDays===d?'on':''}" data-nd="${d}">${t}</button>`).join('')}
+        <input class="inp" id="nd" inputmode="numeric" placeholder="أو عدد أيام" style="width:130px;min-height:38px;padding:6px 12px" value="${[7,30,60,90,0].includes(newDays)?'':newDays}"></div>
       <button class="btn" id="add">عمل كود وابعته</button></div>
     <input class="inp" id="q" type="search" placeholder="دوّر بالاسم أو الكود" value="${esc(q)}" style="margin-top:4px">
-    <div class="tabs">${T('all','الكل',users.length)}${T('active','شغالين',users.length-blocked)}${T('new','لسه ما فعّلوش',notYet)}${T('blocked','متوقفين',blocked)}</div>
+    <div class="tabs">${T('all','الكل',users.length)}${T('active','شغالين',users.length-blocked)}${T('new','لسه ما فعّلوش',notYet)}${T('blocked','متوقفين',blocked)}${T('exp','خلصت مدتهم',users.filter(isExp).length)}</div>
     <div class="card">${list.length ? list.map(u => `
       <div class="u"><div class="row between"><div class="grow"><b>${esc(u.name)}</b> ${u.note?`<span class="small muted">· ${esc(u.note)}</span>`:''}</div>
-        ${u.status==='blocked' ? '<span class="pill off">متوقف</span>' : u.activated_at ? '<span class="pill on">شغال</span>' : '<span class="pill new">لسه ما فعّلش</span>'}</div>
+        ${u.status==='blocked' ? '<span class="pill off">متوقف</span>' : isExp(u) ? '<span class="pill off">خلصت المدة</span>' : u.activated_at ? '<span class="pill on">شغال</span>' : '<span class="pill new">لسه ما فعّلش</span>'}</div>
+        <div class="small" style="margin-top:4px;color:${isExp(u)?'var(--danger)':'var(--muted)'}">⏱ ${timeTxt(u)}</div>
         <div class="small muted" style="margin-top:4px"><span class="code">${esc(u.code)}</span></div>
         <div class="small muted" style="margin-top:6px">${u.activated_at ? `فعّل ${day(u.activated_at)} · آخر فتح ${ago(u.last_seen)} · فتح ${num(u.opens)} مرة${u.device?' · '+esc(u.device):''}` : `اتعمل ${day(u.created_at)}`}</div>
         ${u.device_id ? `<div class="small" style="margin-top:4px;color:var(--accent)">🔒 مربوط بموبايل واحد${u.bound_at?' من '+day(u.bound_at):''}</div>` : ''}
@@ -145,6 +159,7 @@ function render(){
           <button class="mini pri" data-share="${esc(u.code)}">ابعت الدعوة</button>
           ${u.status==='blocked' ? `<button class="mini" data-st="active" data-c="${esc(u.code)}">تفعيل تاني</button>` : `<button class="mini bad" data-st="blocked" data-c="${esc(u.code)}">إيقاف</button>`}
           ${u.device_id ? `<button class="mini" data-ub="${esc(u.code)}">فك الربط</button>` : ''}
+          ${u.owner ? '' : `<button class="mini" data-ext="${esc(u.code)}">تمديد</button>`}
           <button class="mini" data-ed="${esc(u.code)}">تعديل</button>
           <button class="mini bad" data-del="${esc(u.code)}">حذف</button></div></div>`).join('')
       : '<div class="empty">مفيش حد هنا.</div>'}</div>
@@ -157,9 +172,17 @@ function render(){
   if(view==='fb'){ bindFb(); return; }
   $('#q').oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos); };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => { newDays = +b.dataset.nd; const n=$('#nn').value, t=$('#nt').value; render(); $('#nn').value=n; $('#nt').value=t; });
+  $('#nd').oninput = e => { const v = parseInt(String(e.target.value).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)); if(v>0){ newDays = v; document.querySelectorAll('[data-nd]').forEach(x=>x.classList.remove('on')); } };
+  document.querySelectorAll('[data-ext]').forEach(b => b.onclick = async () => {
+    const u = users.find(x => x.code === b.dataset.ext);
+    const v = prompt(`تزوّد ${u.name} كام يوم؟\n(مثلاً ٣٠ لشهر، أو اكتب ٠ علشان يبقى مفتوح من غير مدة)`, '30'); if(v === null) return;
+    const d = parseInt(String(v).replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632)); if(isNaN(d) || d < 0) return toast('اكتب رقم');
+    try { const r = await rpc('admin_set_days', {p_key:KEY, p_code:u.code, p_days:d}); Object.assign(u, r); render(); toast(d ? `اتزوّد ${num(d)} يوم ✓` : 'بقى مفتوح ✓'); } catch { toast('ما اتغيرش، جرّب تاني'); }
+  });
   $('#add').onclick = async () => {
     const name = $('#nn').value.trim(), note = $('#nt').value.trim(); if(!name) return toast('اكتب الاسم');
-    try { const u = await rpc('admin_create', {p_key:KEY, p_name:name, p_note:note}); users.unshift(u); render(); share(u); }
+    try { const u = await rpc('admin_create', {p_key:KEY, p_name:name, p_note:note, p_days:newDays||null}); users.unshift(u); render(); share(u); }
     catch(e){ toast('ما اتعملش، جرّب تاني'); }
   };
   document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(users.find(u => u.code === b.dataset.share)));

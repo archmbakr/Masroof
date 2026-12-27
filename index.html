@@ -299,7 +299,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -316,18 +316,23 @@ async function sbRpc(fn, body){
 const devName = () => { const u=navigator.userAgent; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'جهاز'; };
 const lic = () => settings.lic || null;
 const devId = () => { if(!settings.did){ settings.did = uid(16); saveSettings(); } return settings.did; };
-function licOk(){ const L = lic(); return !!(L && L.code && L.status==='active' && Date.now()-(L.okAt||0) < LIC_GRACE); }
+const licExpired = L => !!(L && (L.status==='expired' || (L.exp && Date.now() > L.exp)));
+const daysLeft = L => L?.exp ? Math.ceil((L.exp - Date.now())/864e5) : null;
+function licOk(){ const L = lic(); return !!(L && L.code && L.status==='active' && !licExpired(L) && Date.now()-(L.okAt||0) < LIC_GRACE); }
 async function checkLicense(force){
   const L = lic(); if(!L?.code || licBusy) return;
   if(!force && L.checkedAt && Date.now()-L.checkedAt < LIC_EVERY && L.ver===APP_VERSION) return; // بعد أي تحديث بنتأكد على طول
-  licBusy = true;
+  licBusy = true; let changed = false;
   try {
     const j = await sbRpc('check_code', {p_code:L.code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
-    const now = Date.now(), was = L.status;
-    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name, owner: !!j.owner, ver: APP_VERSION};
-    saveSettings(); if(was!==settings.lic.status || force || !!L.owner!==!!j.owner) render();
+    const now = Date.now();
+    const exp = j.expires_at ? Date.parse(j.expires_at) : (j.status==='expired' ? L.exp : null);
+    settings.lic = {...L, status: j.status==='active' ? 'active' : (j.status||'invalid'), checkedAt: now, okAt: j.status==='active' ? now : L.okAt, name: j.name||L.name, owner: !!j.owner, ver: APP_VERSION, exp};
+    saveSettings();
+    changed = force || L.status!==settings.lic.status || !!L.owner!==!!j.owner || (L.exp||null)!==(exp||null);
   } catch(e){ /* مفيش نت أو السيرفر واقف: نكمّل عادي لحد فترة السماح */ }
   finally { licBusy = false; }
+  if(changed) render();
 }
 async function activateCode(code){
   // بيطلّع الكود من أي كلام اتلصق (حتى لو الرسالة كلها)، وبيقبل الأرقام العربي والمسافات
@@ -339,8 +344,8 @@ async function activateCode(code){
   try {
     const j = await sbRpc('check_code', {p_code:code, p_device:devName(), p_ver:APP_VERSION, p_did:devId()});
     licBusy = false;
-    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name, owner:!!j.owner, ver:APP_VERSION}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
-    else { licErr = j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : j.status==='other_device' ? 'الكود ده متفعّل على موبايل تاني. كل كود بيشتغل على موبايل واحد، فاطلب كود خاص بيك من اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
+    if(j.status==='active'){ settings.lic = {code, status:'active', okAt:Date.now(), checkedAt:Date.now(), name:j.name, owner:!!j.owner, ver:APP_VERSION, exp: j.expires_at ? Date.parse(j.expires_at) : null}; saveSettings(); licErr=''; render(); toast('اتفعّل التطبيق ✓'); }
+    else { licErr = j.status==='expired' ? 'مدة الكود ده خلصت. كلّم اللي بعتلك التطبيق علشان يمدّها.' : j.status==='blocked' ? 'الكود ده متوقف. كلّم اللي بعتلك التطبيق.' : j.status==='other_device' ? 'الكود ده متفعّل على موبايل تاني. كل كود بيشتغل على موبايل واحد، فاطلب كود خاص بيك من اللي بعتلك التطبيق.' : 'الكود ده مش صحيح، اتأكد منه وجرّب تاني.'; render(); }
   } catch(e){ licBusy = false; licErr = 'محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.'; render(); }
 }
 /* ---------- الآراء ---------- */
@@ -427,6 +432,11 @@ function vLicense(){
     <label class="f">كود الدعوة</label><input class="inp" id="lcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MSR-AB12CD" style="direction:ltr;text-align:center;font-size:20px;letter-spacing:2px">
     ${err}<button class="btn" data-act="licgo" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'تفعيل'}</button>
     <p class="small muted" style="text-align:center;margin-top:14px">حساباتك بتتحفظ على موبايلك بس، والكود بيتأكد إن التطبيق متفعّل بس.</p></div>`;
+  if(licExpired(L)) return h0 + `<div class="card alert"><b>فترة التجربة خلصت</b><p class="small" style="margin:6px 0 0">مدة الكود خلصت${L.exp?' يوم '+fmtDay(new Date(L.exp).toISOString().slice(0,10)):''}. كلّم اللي بعتلك التطبيق علشان يمدّها، وبعدها اضغط «جرّب تاني».</p></div>
+    <p class="small muted">حساباتك لسه محفوظة على الموبايل ومحدش شافها، وتقدر تاخدها معاك:</p>
+    <button class="btn" data-act="licretry" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'اتمدّت؟ جرّب تاني'}</button>
+    <button class="btn ghost" data-act="licexport">تصدير حساباتي Excel</button>
+    <button class="btn ghost" data-act="licbackup">نسخة احتياطية</button></div>`;
   if(L.status==='active') return h0 + `<p class="muted">محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.</p>
     ${err}<button class="btn" data-act="licretry" ${licBusy?'disabled':''}>${licBusy?'بيتأكد…':'جرّب تاني'}</button>
     <button class="btn ghost" data-act="licexport">تصدير حساباتي Excel</button></div>`;
@@ -639,6 +649,11 @@ function dueReminders(){
     .sort((a,b)=>a.due.localeCompare(b.due));
 }
 
+function expiryBanner(){
+  const L = lic(), d = daysLeft(L); if(d===null || d>3 || d<0 || L.owner) return '';
+  return `<div class="card alert" style="margin-top:4px"><b>${d<=0?'فترة التجربة بتخلص النهارده':d===1?'فاضل يوم واحد على نهاية فترة التجربة':d===2?'فاضل يومين على نهاية فترة التجربة':`فاضل ${num(d)} أيام على نهاية فترة التجربة`}</b>
+    <div class="small">كلّم اللي بعتلك التطبيق علشان يمدّها. حساباتك محفوظة في كل الأحوال.</div></div>`;
+}
 function backupBanner(){
   if(settings.mode==='cloud' || !S.exps.length) return '';
   const lb = settings.lastBackup, days = lb ? Math.floor((Date.now()-lb)/864e5) : null;
@@ -670,7 +685,7 @@ function vHome(){
   const budgetTotal = S.cats.reduce((t,c)=>t+(+c.budget||0),0);
   const budgetSpent = sum(ex.filter(e=>+cat(e.catId)?.budget>0));
 
-  let h = backupBanner() + infoLines() + monthBar();
+  let h = expiryBanner() + backupBanner() + infoLines() + monthBar();
   if(inc || p.carry) h += `<div class="card"><div class="row between"><div><h3 style="margin:0 0 2px">الوارد</h3><div class="amt down" style="font-size:20px">${money(inc)}</div></div>
     <div style="text-align:left"><h3 style="margin:0 0 2px">الفاضل</h3><div class="amt ${inc-total<0?'up':''}" style="font-size:20px">${money(inc-total)}</div></div></div>
     ${p.carry?`<div class="small muted" style="margin-top:6px">منهم ${money(p.carry)} ${p.carry<0?'عجز ':''}مترحّل من الشهر اللي قبله</div>`:''}</div>`;
@@ -1012,6 +1027,7 @@ function exportCompare(){
 function vSettings(){
   let h = lic()?.owner ? `<div class="card" style="border:1px solid var(--accent-soft)"><div class="row between" style="gap:12px"><div class="grow"><h3 style="margin:0 0 2px">إدارة الأكواد والآراء</h3>
     <div class="small muted">اعمل كود لحد جديد وابعتهوله، أو وقّف كود، أو اقرا الآراء.</div></div><button class="mini" data-act="openadmin">افتح</button></div></div>` : '';
+  if(lic()?.exp && !lic()?.owner) h += `<div class="card"><h3>فترة التجربة</h3><p class="small" style="margin:0">شغالة لحد <b>${fmtDay(new Date(lic().exp).toISOString().slice(0,10), true)}</b> · فاضل ${num(Math.max(0,daysLeft(lic())))} يوم</p></div>`;
   h += `<div class="card"><h3>اسمك على الموبايل ده</h3><input class="inp" data-sf="userName" value="${esc(settings.userName)}"></div>`;
   h += `<div class="card"><div class="row between"><h3 style="margin:0">البنود</h3><button class="link" data-act="newcat">+ بند جديد</button></div>
     ${S.cats.map(c=>`<button class="item" data-act="editcat" data-id="${c.id}"><span class="dot" style="background:${c.color}"></span>
