@@ -113,12 +113,12 @@ textarea.inp{min-height:110px;direction:ltr;text-align:left;font-size:13px;font-
 /* nav */
 nav.dock{position:fixed;z-index:6;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));pointer-events:none}
 nav.dock .in{pointer-events:auto;max-width:528px;margin:0 auto;width:calc(100% - 32px);height:66px;border-radius:24px;display:flex;align-items:center;justify-content:space-around;
-  background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.10)}
 nav.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);width:60px}
 nav.dock button.on{color:var(--accent);font-weight:700}
 nav.dock svg{width:23px;height:23px}
 nav.dock .plus{width:62px;height:62px;margin-top:-30px;border-radius:21px;background:linear-gradient(160deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;
-  box-shadow:0 10px 22px var(--accent-shadow);border:4px solid var(--bg)}
+  box-shadow:0 4px 10px var(--accent-shadow);border:4px solid var(--bg)}
 nav.dock .plus svg{width:28px;height:28px}
 
 /* sheet */
@@ -232,7 +232,7 @@ nav.dock .plus svg{width:28px;height:28px}
 .hbtn{border:1px solid var(--line);box-shadow:none;border-radius:14px;width:40px;height:40px}
 .tile{display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent);width:36px;height:36px;border-radius:11px}
 .tile svg{width:56%;height:56%}
-.env{position:relative;border-radius:26px;padding:94px 18px 16px;color:#fff;background:linear-gradient(160deg,var(--accent),var(--accent2));overflow:hidden;margin:12px 0;box-shadow:0 12px 28px var(--accent-shadow)}
+.env{position:relative;border-radius:26px;padding:94px 18px 16px;color:#fff;background:linear-gradient(160deg,var(--accent),var(--accent2));overflow:hidden;margin:12px 0;box-shadow:0 4px 12px var(--accent-shadow)}
 .env .flap{position:absolute;inset:0 0 auto 0;width:100%;height:80px}
 .env .seal{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.18)}
 .env .seal svg{width:18px;height:18px}
@@ -270,8 +270,7 @@ html[dir=rtl] .notes{direction:rtl}
 .me.low .bar i{background:var(--danger)} .me.low .r{color:var(--danger)}
 .me.add{display:grid;place-items:center;color:var(--muted);border-style:dashed;font-size:13px;padding:18px 6px}
 .rcpt{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 4px 4px;padding:4px 14px 14px;
-  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) bottom/14px 9px repeat-x;
-  mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) bottom/14px 9px repeat-x}
+  border-bottom:2px dashed var(--line)}
 .rcpt .item{border-top:1px dashed var(--line)} .rcpt .item:first-child{border-top:0}
 .rcpt .tot{display:flex;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:10px;margin-top:2px;font-weight:700}
 .qtiles{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
@@ -396,7 +395,8 @@ Object.assign(GL, {
   baby: '<circle cx="12" cy="12" r="8.5"/><path d="M9 11h.01M15 11h.01M9.5 15c1.4 1.2 3.6 1.2 5 0"/><path d="M12 3.5c-1.5 1.5-1 3 .5 3"/>',
   tag: '<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.3"/>',
 });
-const ico = (k, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k]||GL.tag}</svg>`;
+const ico = (k, cls='') => `<svg class="${cls}" viewBox="0 0 24 24"><use href="#g-${GL[k]?k:'tag'}"/></svg>`;
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(GL).map(([k,v])=>`<symbol id="g-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${v}</symbol>`).join('')}</defs></svg>`);
 const ICON_KEYS = ['cart','fork','scooter','coffee','bread','bolt','drop','flame','wifi','phone','shield','book','bus','car','basket','home','key','heart','pill','shirt','gift','dumbbell','coins','umbrella','wrench','plane','baby','sparkle','tag','envelopes'];
 const ICON_RULES = [
   [/برا|مطعم|دليفر|ديليفر|اوردر|طلبات|تيك/, 'scooter'], [/كافيه|قهوه|كافي|كوفي/, 'coffee'], [/عيش|خبز|فرن/, 'bread'],
@@ -410,7 +410,9 @@ const ICON_RULES = [
   [/ادخار|توفير|جمعي|تحويش|استثمار|دهب/, 'coins'], [/طوارئ|طوارى/, 'umbrella'], [/صيان|تصليح|سباك|كهربائي/, 'wrench'],
   [/سفر|مصيف|رحل|فسح|خروج/, 'plane'], [/اطفال|بيبي|حفاض|لبن اطفال|ولاد/, 'baby'], [/شخصي|شخصيه/, 'sparkle'],
 ];
-const guessIcon = name => { const n = String(name||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'); for(const [re,k] of ICON_RULES) if(re.test(n)) return k; return ''; };
+const GIC = new Map();
+const guessIcon = name => { if(GIC.has(name)) return GIC.get(name); const r = guessIcon0(name); GIC.set(name, r); return r; };
+const guessIcon0 = name => { const n = String(name||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'); for(const [re,k] of ICON_RULES) if(re.test(n)) return k; return ''; };
 
 /* ============ أدوات ============ */
 const $ = s => document.querySelector(s);
@@ -423,12 +425,16 @@ const pad = n => String(n).padStart(2,'0');
 const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today = () => ds(new Date());
 const thisMonth = () => today().slice(0,7);
-const num = n => Math.round(n).toLocaleString(LOC());
+const NF = {}; const num = n => (NF[LOC()] || (NF[LOC()] = new Intl.NumberFormat(LOC()))).format(Math.round(n));
 const money = n => num(n) + (settings.lang==='en' ? ' EGP' : ' ج.م');
 const parseNum = s => parseFloat(String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[٫,]/g,'.').replace(/[^\d.]/g,''));
 const monthName = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'}); };
 const shortMonth = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString(LOC(),{month:'short'}); };
-const dayName = d => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}); };
+const DF_OPT = {dm:{day:'numeric',month:'long'}, dmy:{day:'numeric',month:'short',year:'numeric'}, wdm:{weekday:'long',day:'numeric',month:'long'}};
+const DF = {}, DFC = new Map();
+const dfmt = (d,k) => { const key = LOC()+k+d; let v = DFC.get(key); if(v===undefined){ const f = DF[LOC()+k] || (DF[LOC()+k] = new Intl.DateTimeFormat(LOC(), DF_OPT[k]));
+  const [y,m,dd] = d.split('-').map(Number); v = f.format(new Date(y,m-1,dd)); if(DFC.size>3000) DFC.clear(); DFC.set(key,v); } return v; };
+const dayName = d => dfmt(d,'wdm');
 const addMonth = (ym,k) => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m-1+k,1)).slice(0,7); };
 const when = ts => { if(!ts) return '';
   const d=new Date(ts), t=d.toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'}), k=ds(d), y=new Date(); y.setDate(y.getDate()-1);
@@ -547,7 +553,9 @@ EN_PAT.push(
   [/^من (.+)$/, d=>`From ${trS(d)}`],
 );
 
-new MutationObserver(ms=>{ if(settings?.lang!=='en') return; ms.forEach(m=>m.addedNodes.forEach(trTree)); }).observe(document.body, {childList:true, subtree:true});
+const trObs = new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(trTree)); });
+let trOn = false;
+function setTrObs(){ const want = settings?.lang==='en'; if(want===trOn) return; trOn = want; want ? trObs.observe(document.body, {childList:true, subtree:true}) : trObs.disconnect(); }
 for(const f of ['alert','confirm','prompt']){ const o = window[f].bind(window); window[f] = (m,...r) => o(settings?.lang==='en' ? trS(String(m??'')) : m, ...r); }
 
 /* ============ الحالة ============ */
@@ -575,7 +583,7 @@ function applyTheme(){
   st.setProperty('--accent-soft', dark ? mixHex(a,'#1E1D1B',.24) : mixHex(a,'#FFFDF8',.14));
   st.setProperty('--accent-shadow', a+'55');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#121212' : '#F6F2EA');
-  const en = settings.lang==='en'; root.lang = en ? 'en' : 'ar'; root.dir = en ? 'ltr' : 'rtl';
+  const en = settings.lang==='en'; root.lang = en ? 'en' : 'ar'; root.dir = en ? 'ltr' : 'rtl'; setTrObs();
 }
 try { darkMQ.addEventListener('change', ()=>{ applyTheme(); }); } catch {}
 applyTheme();
@@ -602,7 +610,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -754,7 +762,7 @@ const addDays = (d,k) => { const [y,m,dd]=d.split('-').map(Number); return ds(ne
 const dayCount = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;
 const lastDay = ym => { const [y,m]=ym.split('-').map(Number); return ds(new Date(y,m,0)); };
 const minD = (a,b) => a<b?a:b;
-const fmtDay = (d,yr) => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString(LOC(),yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'long'}); };
+const fmtDay = (d,yr) => dfmt(d, yr?'dmy':'dm');
 function allPeriods(){
   const t = today(), custom = [...S.periods].sort((a,b)=>a.start.localeCompare(b.start)), first = custom[0]?.start;
   const earliest = S.exps.reduce((m,e)=>e.date<m?e.date:m, first||t);
@@ -1240,7 +1248,7 @@ function vReports(){
   const TONES = [100,78,60,45,33,24,17,12]; rows.forEach((g,i)=>g.color=`color-mix(in srgb,var(--accent) ${TONES[Math.min(i,TONES.length-1)]}%,var(--card))`);
   const P = (k,t) => `<button class="chip ${R.preset===k?'on':''}" data-act="rpre" data-v="${k}">${t}</button>`;
   const B = (k,t) => `<button class="${by===k?'on':''}" data-act="rby" data-v="${k}">${t}</button>`;
-  const fmtD = d => { const [yy,mm,dd]=d.split('-').map(Number); return new Date(yy,mm-1,dd).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}); };
+  const fmtD = d => dfmt(d,'dmy');
 
   let h = repTabs() + `<div class="chips" style="margin-top:10px">${P('month','الشهر ده')}${P('last','الشهر اللي فات')}${P('3m','آخر ٣ شهور')}${P('year','السنة دي')}${P('custom','فترة مخصصة')}</div>`;
   if(R.preset==='custom') h += `<div class="row"><div class="grow"><label class="f">من</label><input type="date" class="inp" data-rf="from" value="${cur[0]}"></div>
@@ -1911,7 +1919,7 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('input', ev => {
   const t = ev.target, ds_ = t.dataset;
-  if(ds_.df){ sheet.draft[ds_.df]=t.value; if(sheet.type==='exp' && (ds_.df==='amount'||ds_.df==='date')){ const im=$('#impact'); if(im) im.innerHTML=impactHTML(sheet.draft); } }
+  if(ds_.df){ sheet.draft[ds_.df]=t.value; if(sheet.type==='exp' && (ds_.df==='amount'||ds_.df==='date')){ clearTimeout(window._imT); window._imT=setTimeout(()=>{ const im=$('#impact'); if(im && sheet) im.innerHTML=impactHTML(sheet.draft); }, 250); } }
   else if(ds_.cf){ sheet.draft[ds_.cf]=t.value; }
   else if(ds_.sub!==undefined){ sheet.draft.subs[+ds_.sub].name=t.value; }
   else if(ds_.rmf){ sheet.draft[ds_.rmf]=t.value; if(ds_.rmf==='catId'){ sheet.draft.subId=''; renderSheet(); } }
