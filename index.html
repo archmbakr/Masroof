@@ -517,7 +517,7 @@ EN = {
 'في الشهر ده':'in this month','في نفس المدة':'for the same period','فيه':'There are','فيه تحديث جديد':"There's a new update",'قارنه بـ':'Compare with','قبضت':'Collected','قبضت يوم':'Paid on','قسط':'Installment','قسط الشهر ده اتدفع':"This month's installment is paid",'قسط الشهر ده لسه':"This month's installment is due",'قليل':'Less','كافيه':'Café','كتير':'More','كل البنود':'All categories','كل شهر':'Every month',
 'كلّم اللي بعتلك التطبيق علشان يفكّ الربط':'Contact whoever sent you the app to unlink it','كلّم اللي بعتلك التطبيق علشان يمدّها':'Contact whoever sent you the app to extend it','كلّم اللي بعتلك التطبيق علشان يمدّها. حساباتك محفوظة في كل الأحوال.':'Contact whoever sent you the app to extend it. Your data is safe either way.','كهربا':'Electricity','كهرباء':'Electricity','كهرماني':'Amber','كود الانضمام':'Join code','كود الدعوة':'Invite code',
 'لأن الشهور مش بنفس الطول.':"because months aren't the same length.",'لازم يبقى فيه apiKey و projectId و appId':'It must contain apiKey, projectId and appId','لازم يفضل بند واحد على الأقل':'At least one category must remain','لبس':'Clothes','لحد دلوقتي الشهر بيتحسب من أول الشهر لآخره. أول ما تضغط إنهاء الشهر':'Until now the month runs from the 1st to the end. Once you tap End month',
-'لسه':'not yet','لسه ما اتدفعش':'Not paid yet','لسه ما اتسجلش حاجة':'Nothing recorded yet','لسه ما اتعملتش':'not made yet','لسه ما عملتش نسخة احتياطية':"You haven't made a backup yet",'لسه ما عملتش ولا نسخة':"you haven't made any backup",'لسه مش قادر أوصل للسيرفر':"Can't reach the server yet",'لسه مفيش مصاريف الشهر ده.':'No expenses this month yet.','لسه ما اتصرفش حاجة':'Nothing spent yet','بدأ شهر جديد':'A new month started','مصاريف':'Expenses of','تسجيل':'entries','محفوظة زي ما هي. الشهر الجديد بيبدأ فاضي.':'are saved as they are. The new month starts empty.','شوف مصاريف':'See expenses of','أول يوم':'first day','بقاله يومين':'2 days in','لشهر':'for',
+'لسه':'not yet','لسه ما اتدفعش':'Not paid yet','لسه ما اتسجلش حاجة':'Nothing recorded yet','لسه ما اتعملتش':'not made yet','لسه ما عملتش نسخة احتياطية':"You haven't made a backup yet",'لسه ما عملتش ولا نسخة':"you haven't made any backup",'لسه مش قادر أوصل للسيرفر':"Can't reach the server yet",'لسه مفيش مصاريف الشهر ده.':'No expenses this month yet.','لسه ما اتصرفش حاجة':'Nothing spent yet','بدأ شهر':'New month:','عدّى شهر':'A month has passed','لو خلّصت':'If you are done with','اقفله علشان يبدأ':'close it to start','لحد ما تقفله':'Until you close it','أي حاجة تسجّلها هتتحسب على':'anything you record counts toward','ومفيش حاجة هتضيع.':'and nothing gets lost.','لو قبضت':'If you got paid','اقفله وابدأ الشهر الجديد.':'close it and start the new month.','هفكّرك تاني بكرة':"I'll remind you tomorrow",'بدأ شهر جديد':'A new month started','مصاريف':'Expenses of','تسجيل':'entries','محفوظة زي ما هي. الشهر الجديد بيبدأ فاضي.':'are saved as they are. The new month starts empty.','شوف مصاريف':'See expenses of','أول يوم':'first day','بقاله يومين':'2 days in','لشهر':'for',
 'لـ':'to','لكل المسجل':'for everything','للاسترجاع':'for restoring','لما تقبض اضغط':'When you get paid, tap','لو المبلغ بيتغير كل شهر زي الكهربا والمياه':'If the amount changes every month, like electricity and water','لو قفلت الشهر في يوم غلط':'If you ended the month on the wrong day','لو قفلت دلوقتي':'If you close now','لو مش ظاهرة':"If it's not visible",'لو موجودة':'if present','لو نسيته':'If you forget it','لون التطبيق':'App color',
 'ما اتحفظش على السيرفر':"Wasn't saved to the server",'مبلغ':'Amount','مبلغ ثابت':'Fixed amount','مترحّل':'carried over','مترحّل من الشهر اللي قبله':'carried over from the previous month','متزامن':'Synced','متوسط اليوم':'Daily average','مثلاً':'e.g.','مثلاً مصيف أو عربية':'e.g. a vacation or a car','مثلاً يوم':'e.g. on the',
 'محتاج نت أول مرة بس علشان التطبيق يحمّل المزامنة. اتأكد إن النت شغال وجرّب تاني.':'The first time needs internet to load sync. Check your connection and try again.','محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.':'Internet is needed to activate the code the first time. Check your connection and try again.','محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.':'We need internet once to confirm the app is still active. Your data is saved as is.',
@@ -557,6 +557,17 @@ const trObs = new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(trTr
 let trOn = false;
 function setTrObs(){ const want = settings?.lang==='en'; if(want===trOn) return; trOn = want; want ? trObs.observe(document.body, {childList:true, subtree:true}) : trObs.disconnect(); }
 for(const f of ['alert','confirm','prompt']){ const o = window[f].bind(window); window[f] = (m,...r) => o(settings?.lang==='en' ? trS(String(m??'')) : m, ...r); }
+
+/* ============ تثبيت الشهر ============ */
+// أول ما يبقى فيه تسجيلات ومفيش «إنهاء شهر» قبل كده: نثبّت بداية الشهر الحالي، فيفضل مفتوح لحد ما المستخدم يقفله بنفسه.
+// ده بيضيف سجل بداية شهر بس، ومش بيغيّر أي مصروف.
+let anchorBusy = false;
+function ensureAnchor(){
+  if(anchorBusy || S.periods.length || !S.exps.length) return; anchorBusy = true;
+  const t = today(), lastE = S.exps.reduce((m,e)=>e.date<=t && e.date>m ? e.date : m, '') || t;
+  Store.putItem('periods', {id:uid(), start:lastE.slice(0,7)+'-01', carry:0, choice:'none', closeExpId:'', closedAt:0, anchor:true});
+  setTimeout(()=>anchorBusy=false, 0);
+}
 
 /* ============ الحالة ============ */
 let settings = load(LS_SET) || {};
@@ -610,7 +621,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -772,7 +783,7 @@ function allPeriods(){
     let en = lastDay(m); if(first && en>=first) en = addDays(first,-1);
     out.push({id:'m'+m, start:st, end:en, to:en, carry:0, cal:true});
   }
-  custom.forEach((c,i)=>{ const nx=custom[i+1]; const en = nx ? addDays(nx.start,-1) : null;
+  custom.forEach((c,i)=>{ if(i && c.start===custom[i-1].start) return; let k=i+1; while(custom[k] && custom[k].start===c.start) k++; const nx=custom[k]; const en = nx ? addDays(nx.start,-1) : null;
     out.push({id:c.id, start:c.start, end:en, to:en||'9999-12-31', carry:+c.carry||0, cal:false, rec:c}); });
   if(!out.length){ const m=t.slice(0,7); out.push({id:'m'+m, start:m+'-01', end:lastDay(m), to:lastDay(m), carry:0, cal:true}); }
   const L = out[out.length-1]; L.open = !L.end || (L.cal && L.start.slice(0,7)===t.slice(0,7));
@@ -928,6 +939,7 @@ function render(){
   if(!settings.userName || !settings.mode){ app.innerHTML = vSetup(); renderSheet(); return; }
   if(!licOk()){ app.innerHTML = vLicense(); sheet=null; $('#sheet').innerHTML=''; if(lic()?.code && !licBusy && Date.now()-(lic().checkedAt||0) > 30000) checkLicense(true); return; }
   if(S.err){ app.innerHTML = `<div class="wrap setup"><div class="card"><b>مش قادر أوصل للمزامنة</b><p class="muted">${esc(S.err)}</p><button class="btn" data-act="retry">جرّب تاني</button></div></div>`; return; }
+  if(S.ready && !S.periods.length && S.exps.length && !anchorBusy) setTimeout(ensureAnchor, 0);
   if(S.locked && settings.pin){ if(!S.pin||S.pin.mode!=='unlock') S.pin={mode:'unlock',val:''}; app.innerHTML = vLock(); sheet=null; $('#sheet').innerHTML=''; return; }
   if(!S.ready){ app.innerHTML = '<div class="wrap setup"><p class="muted">بيحمّل…</p></div>'; return; }
   const views = {home:vHome, list:vList, rep:vReports, set:vSettings};
@@ -1003,6 +1015,14 @@ function vHome(){
   const np = isCur ? nextPay(p) : null, toPay = np ? dayCount(today(), np)-1 : 0;
 
   let h = expiryBanner() + backupBanner();
+  // أول الشهر: نسأل المستخدم يقفل الشهر بنفسه
+  const roll = p.start.endsWith('-01') && today().slice(0,7) > p.start.slice(0,7);
+  if(isCur && !p.cal && today()>=nextPay(p) && settings.endSnooze!==today()){
+    const nm = roll ? monthName(today().slice(0,7)) : '', pl = monthName(p.start.slice(0,7));
+    h += `<div class="card" style="border-color:var(--accent);background:var(--accent-soft)"><h3 style="margin:0 0 4px;color:var(--ink)">${roll?`بدأ شهر ${nm}`:'عدّى شهر'}</h3>
+      <div class="small" style="color:var(--ink)">${roll?`لو خلّصت ${pl} اقفله علشان يبدأ ${nm}. لحد ما تقفله، أي حاجة تسجّلها هتتحسب على ${pl}، ومفيش حاجة هتضيع.`:`الشهر ده بدأ من ${fmtDay(p.start)}. لو قبضت، اقفله وابدأ الشهر الجديد.`}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="margin:0;flex:2" data-act="endP" data-start="${roll?today().slice(0,7)+'-01':today()}">إنهاء الشهر</button><button class="btn ghost" style="margin:0;flex:1" data-act="endsnooze">لسه</button></div></div>`;
+  }
   // شهر جديد لسه فاضي: نوضّح إن مصاريف الشهر اللي فات محفوظة
   if(isCur && pp && !S.exps.some(e=>inP(e,p))){ const pn = S.exps.filter(e=>inP(e,pp)).length;
     if(pn) h += `<div class="card" style="border-color:var(--accent);background:var(--accent-soft)"><h3 style="margin:0 0 4px;color:var(--ink)">بدأ شهر جديد</h3>
@@ -1012,7 +1032,7 @@ function vHome(){
   const nb = 20, full = inc>0 ? Math.max(0, Math.min(nb, Math.round(left/inc*nb))) : 0;
   h += `<div class="env ${inc>0&&left<0?'neg':''}">${FLAP}
     <div class="nav"><button data-act="mprev" aria-label="الشهر اللي فات" ${pi===0?'disabled':''}>${prevA}</button>
-      <span class="tagp">${periodLabel(p)}${p.open?` · ${pDays(p)===1?'أول يوم':pDays(p)===2?'بقاله يومين':`بقاله ${num(pDays(p))} يوم`}`:''}</span>
+      <span class="tagp">${!p.cal&&p.start.endsWith('-01')?monthName(p.start.slice(0,7)):periodLabel(p)}${p.open?` · ${pDays(p)===1?'أول يوم':pDays(p)===2?'بقاله يومين':`بقاله ${num(pDays(p))} يوم`}`:''}</span>
       <button data-act="mnext" aria-label="الشهر الجاي" ${isCur?'disabled':''}>${nextA}</button></div>
     <span class="seal">${ico('envelopes')}</span>
     ${inc>0 ? `<div class="lbl">${left<0?'الظرف خلص وزاد عليه':'فاضل في الظرف'}</div><div class="bigm">${num(Math.abs(left))} <small>ج.م</small></div>
@@ -1770,7 +1790,8 @@ document.addEventListener('click', async ev => {
     cmpfair(){ S.cmp.fair=!S.cmp.fair; render(); },
     cmprow(){ S.cmp.open[id]=!S.cmp.open[id]; render(); },
     cmpx(){ exportCompare(); },
-    endP(id_, start){ openSheet('endp',{start: typeof start==='string'?start:today(), choice:'', goalId:S.goals[0]?.id||''}); },
+    endP(id_, start){ if(typeof start!=='string') start = el.dataset.start || today(); openSheet('endp',{start, choice:'', goalId:S.goals[0]?.id||''}); },
+    endsnooze(){ settings.endSnooze = today(); saveSettings(); render(); toast('هفكّرك تاني بكرة'); },
     epick(){ sheet.draft.choice=v; if(v==='goal'&&!sheet.draft.goalId) sheet.draft.goalId=S.goals[0]?.id||''; renderSheet(); },
     doEndP(){ const d=sheet.draft, I=endInfo(d), left=Math.round(I.left);
       if(!d.start || d.start<=I.r[0]) return toast('تاريخ البداية لازم يبقى بعد '+fmtDay(I.r[0]));
