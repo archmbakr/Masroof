@@ -517,7 +517,7 @@ EN = {
 'في الشهر ده':'in this month','في نفس المدة':'for the same period','فيه':'There are','فيه تحديث جديد':"There's a new update",'قارنه بـ':'Compare with','قبضت':'Collected','قبضت يوم':'Paid on','قسط':'Installment','قسط الشهر ده اتدفع':"This month's installment is paid",'قسط الشهر ده لسه':"This month's installment is due",'قليل':'Less','كافيه':'Café','كتير':'More','كل البنود':'All categories','كل شهر':'Every month',
 'كلّم اللي بعتلك التطبيق علشان يفكّ الربط':'Contact whoever sent you the app to unlink it','كلّم اللي بعتلك التطبيق علشان يمدّها':'Contact whoever sent you the app to extend it','كلّم اللي بعتلك التطبيق علشان يمدّها. حساباتك محفوظة في كل الأحوال.':'Contact whoever sent you the app to extend it. Your data is safe either way.','كهربا':'Electricity','كهرباء':'Electricity','كهرماني':'Amber','كود الانضمام':'Join code','كود الدعوة':'Invite code',
 'لأن الشهور مش بنفس الطول.':"because months aren't the same length.",'لازم يبقى فيه apiKey و projectId و appId':'It must contain apiKey, projectId and appId','لازم يفضل بند واحد على الأقل':'At least one category must remain','لبس':'Clothes','لحد دلوقتي الشهر بيتحسب من أول الشهر لآخره. أول ما تضغط إنهاء الشهر':'Until now the month runs from the 1st to the end. Once you tap End month',
-'لسه':'not yet','لسه ما اتدفعش':'Not paid yet','لسه ما اتسجلش حاجة':'Nothing recorded yet','لسه ما اتعملتش':'not made yet','لسه ما عملتش نسخة احتياطية':"You haven't made a backup yet",'لسه ما عملتش ولا نسخة':"you haven't made any backup",'لسه مش قادر أوصل للسيرفر':"Can't reach the server yet",'لسه مفيش مصاريف الشهر ده.':'No expenses this month yet.','لسه ما اتصرفش حاجة':'Nothing spent yet','أول يوم':'first day','بقاله يومين':'2 days in','لشهر':'for',
+'لسه':'not yet','لسه ما اتدفعش':'Not paid yet','لسه ما اتسجلش حاجة':'Nothing recorded yet','لسه ما اتعملتش':'not made yet','لسه ما عملتش نسخة احتياطية':"You haven't made a backup yet",'لسه ما عملتش ولا نسخة':"you haven't made any backup",'لسه مش قادر أوصل للسيرفر':"Can't reach the server yet",'لسه مفيش مصاريف الشهر ده.':'No expenses this month yet.','لسه ما اتصرفش حاجة':'Nothing spent yet','بدأ شهر جديد':'A new month started','مصاريف':'Expenses of','تسجيل':'entries','محفوظة زي ما هي. الشهر الجديد بيبدأ فاضي.':'are saved as they are. The new month starts empty.','شوف مصاريف':'See expenses of','أول يوم':'first day','بقاله يومين':'2 days in','لشهر':'for',
 'لـ':'to','لكل المسجل':'for everything','للاسترجاع':'for restoring','لما تقبض اضغط':'When you get paid, tap','لو المبلغ بيتغير كل شهر زي الكهربا والمياه':'If the amount changes every month, like electricity and water','لو قفلت الشهر في يوم غلط':'If you ended the month on the wrong day','لو قفلت دلوقتي':'If you close now','لو مش ظاهرة':"If it's not visible",'لو موجودة':'if present','لو نسيته':'If you forget it','لون التطبيق':'App color',
 'ما اتحفظش على السيرفر':"Wasn't saved to the server",'مبلغ':'Amount','مبلغ ثابت':'Fixed amount','مترحّل':'carried over','مترحّل من الشهر اللي قبله':'carried over from the previous month','متزامن':'Synced','متوسط اليوم':'Daily average','مثلاً':'e.g.','مثلاً مصيف أو عربية':'e.g. a vacation or a car','مثلاً يوم':'e.g. on the',
 'محتاج نت أول مرة بس علشان التطبيق يحمّل المزامنة. اتأكد إن النت شغال وجرّب تاني.':'The first time needs internet to load sync. Check your connection and try again.','محتاج نت علشان نفعّل الكود أول مرة. اتأكد إن النت شغال وجرّب تاني.':'Internet is needed to activate the code the first time. Check your connection and try again.','محتاجين نت مرة علشان نتأكد إن التطبيق لسه متفعّل. حساباتك محفوظة زي ما هي.':'We need internet once to confirm the app is still active. Your data is saved as is.',
@@ -610,7 +610,7 @@ const ins = () => S.exps.filter(isIn);
 const INC_SRC = ['مرتب','شغل إضافي','جمعية','أخرى'];
 const incSources = () => [...new Set([...INC_SRC, ...ins().map(e=>e.src).filter(Boolean)])];
 /* ---------- الشهور: من القبض للقبض ---------- */
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 /* ---------- كود الدعوة (الترخيص) ---------- */
 const SB_URL = 'https://oxitpjpkczvmewqkmrwi.supabase.co', SB_KEY = 'sb_publishable_GEYsm5Za-0kBv42hNkGAhw_DPZOeFWh';
 const LIC_GRACE = 14*864e5, LIC_EVERY = 6*36e5;
@@ -1003,6 +1003,11 @@ function vHome(){
   const np = isCur ? nextPay(p) : null, toPay = np ? dayCount(today(), np)-1 : 0;
 
   let h = expiryBanner() + backupBanner();
+  // شهر جديد لسه فاضي: نوضّح إن مصاريف الشهر اللي فات محفوظة
+  if(isCur && pp && !S.exps.some(e=>inP(e,p))){ const pn = S.exps.filter(e=>inP(e,pp)).length;
+    if(pn) h += `<div class="card" style="border-color:var(--accent);background:var(--accent-soft)"><h3 style="margin:0 0 4px;color:var(--ink)">بدأ شهر جديد</h3>
+      <div class="small" style="color:var(--ink)">مصاريف ${periodLabel(pp)} (${num(pn)} تسجيل) محفوظة زي ما هي. الشهر الجديد بيبدأ فاضي.</div>
+      <button class="btn" style="margin-top:10px" data-act="mprev">شوف مصاريف ${periodLabel(pp)}</button></div>`; }
   // ظرف الشهر
   const nb = 20, full = inc>0 ? Math.max(0, Math.min(nb, Math.round(left/inc*nb))) : 0;
   h += `<div class="env ${inc>0&&left<0?'neg':''}">${FLAP}
@@ -1016,7 +1021,7 @@ function vHome(){
     : total ? `<div class="lbl">اتصرف ${isCur?'الشهر ده':'في الشهر ده'}</div><div class="bigm">${num(total)} <small>ج.م</small></div>` : `<div class="bigm" style="font-size:26px;padding:6px 0">لسه ما اتصرفش حاجة</div>`}
       ${inc>0 ? '' : `
 ${isCur?'<div class="sub" style="justify-content:center"><span>سجّل المرتب كـ«وارد» علشان الظرف يوريك فاضل كام</span></div>':''}`}
-    <div class="ech">${diff!==null?`<span>${diff>0?'↑':'↓'} ${num(Math.abs(diff))}٪ عن الشهر اللي قبله${same?' في نفس المدة':''}</span>`:''}
+    <div class="ech">${diff!==null&&total?`<span>${diff>0?'↑':'↓'} ${num(Math.abs(diff))}٪ عن الشهر اللي قبله${same?' في نفس المدة':''}</span>`:''}
       ${p.carry?`<span>منهم ${num(p.carry)} ${p.carry<0?'عجز ':''}مترحّل</span>`:''}
       ${Object.keys(byP).length>1?`<span>${Object.entries(byP).map(([k,v])=>`${esc(k)}: ${num(v)}`).join(' · ')}</span>`:''}
       ${isCur?'<button data-act="endP">إنهاء الشهر</button>':''}</div></div>`;
